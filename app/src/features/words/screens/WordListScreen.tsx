@@ -19,6 +19,7 @@ import { Palette } from '../../../theme/palette';
 import { AppStackParamList } from '../../../app/types';
 
 const HISTORY_PREVIEW_LIMIT = 4;
+const PLACEHOLDER_COUNT = 5;
 
 const createStyles = (palette: Palette) =>
   StyleSheet.create({
@@ -146,6 +147,40 @@ const createStyles = (palette: Palette) =>
     footerText: {
       color: palette.textMedium,
     },
+    placeholderContainer: {
+      paddingTop: 16,
+      paddingBottom: 40,
+    },
+    placeholderCard: {
+      backgroundColor: palette.card,
+      borderRadius: 18,
+      padding: 16,
+      marginBottom: 16,
+      borderWidth: 1,
+      borderColor: palette.border,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 6 },
+      shadowOpacity: 0.12,
+      shadowRadius: 16,
+      elevation: 4,
+    },
+    placeholderTitle: {
+      width: '60%',
+      height: 18,
+      backgroundColor: palette.cardHighlight,
+      borderRadius: 8,
+      marginBottom: 10,
+    },
+    placeholderLine: {
+      width: '100%',
+      height: 12,
+      backgroundColor: palette.cardHighlight,
+      borderRadius: 6,
+      marginBottom: 6,
+    },
+    placeholderLineShort: {
+      width: '75%',
+    },
   });
 
 export function WordListScreen() {
@@ -228,6 +263,15 @@ export function WordListScreen() {
     </View>
   );
 
+  const renderPlaceholders = () =>
+    Array.from({ length: PLACEHOLDER_COUNT }).map((_, index) => (
+      <View key={`card-placeholder-${index}`} style={styles.placeholderCard}>
+        <View style={styles.placeholderTitle} />
+        <View style={styles.placeholderLine} />
+        <View style={[styles.placeholderLine, styles.placeholderLineShort]} />
+      </View>
+    ));
+
   return (
     <View style={styles.screen}>
       <View style={styles.backgroundGlow} />
@@ -247,21 +291,25 @@ export function WordListScreen() {
           style={styles.searchInput}
         />
       </View>
-      <FlatList
-        data={filteredEntries}
-        keyExtractor={(item, index) => `${item}-${index}`}
-        renderItem={renderWord}
-        contentContainerStyle={styles.list}
-        ListHeaderComponent={renderListHeader}
-        ListFooterComponent={listFooterComponent}
-        ListEmptyComponent={listEmptyComponent}
-        onEndReached={() => {
-          if (hasMore) {
-            loadMore();
-          }
-        }}
-        onEndReachedThreshold={0.4}
-      />
+      {loading ? (
+        <View style={styles.placeholderContainer}>{renderPlaceholders()}</View>
+      ) : (
+        <FlatList
+          data={filteredEntries}
+          keyExtractor={(item, index) => `${item}-${index}`}
+          renderItem={renderWord}
+          contentContainerStyle={styles.list}
+          ListHeaderComponent={renderListHeader}
+          ListFooterComponent={listFooterComponent}
+          ListEmptyComponent={listEmptyComponent}
+          onEndReached={() => {
+            if (hasMore) {
+              loadMore();
+            }
+          }}
+          onEndReachedThreshold={0.4}
+        />
+      )}
     </View>
   );
 }
