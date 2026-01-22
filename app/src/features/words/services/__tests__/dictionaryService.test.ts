@@ -42,4 +42,13 @@ describe('dictionaryService', () => {
     expect(httpClient.get).toHaveBeenCalledWith('/entries/en/serendipity');
     expect(result).toEqual(mockWord);
   });
+
+  it('reutiliza cache e não chama httpClient duas vezes para o mesmo termo', async () => {
+    (httpClient.get as vi.Mock).mockResolvedValue([mockWord]);
+
+    await searchWord('serendipity');
+    await searchWord(' serendipity ');
+
+    expect(httpClient.get).toHaveBeenCalledTimes(1);
+  });
 });
