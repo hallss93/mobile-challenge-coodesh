@@ -1,13 +1,18 @@
 export type Phonetic = {
-  text: string;
+  text?: string;
   audio?: string;
 };
 
 export type Meaning = {
   partOfSpeech: string;
-  definitions: string[];
-  examples?: string[];
+  definitions: Definition[];
+};
+
+export type Definition = {
+  definition: string;
+  example?: string;
   synonyms?: string[];
+  antonyms?: string[];
 };
 
 export type Word = {

@@ -1,9 +1,7 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { WordDetailScreen } from '../features/words/screens/WordDetailScreen';
 import { WordListScreen } from '../features/words';
-
-export type AppStackParamList = {
-  WordList: undefined;
-};
+import { AppStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<AppStackParamList>();
 
@@ -14,6 +12,7 @@ export function AppRoutes() {
       screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#f8fafc' } }}
     >
       <Stack.Screen name="WordList" component={WordListScreen} />
+      <Stack.Screen name="WordDetail" component={WordDetailScreen} />
     </Stack.Navigator>
   );
 }

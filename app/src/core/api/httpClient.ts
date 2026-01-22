@@ -1,5 +1,5 @@
 import axios, { AxiosInstance, AxiosRequestConfig } from 'axios';
-import { mapHttpError } from '../errorHandler';
+import { mapHttpError } from './errorHandler';
 
 const API_BASE_URL = process.env.DICTIONARY_BASE_URL ?? 'https://api.dictionaryapi.dev/api/v2';
 const DEFAULT_TIMEOUT = 15_000;

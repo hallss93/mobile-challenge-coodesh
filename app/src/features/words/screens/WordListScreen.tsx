@@ -8,12 +8,15 @@ import {
   View,
 } from 'react-native';
 import { useMemo, useState } from 'react';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { WordCard } from '../components/WordCard';
 import { useFavorites } from '../hooks/useFavorites';
 import { useWordCatalog } from '../hooks/useWordCatalog';
 import { useWordHistory } from '../hooks/useWordHistory';
 import { useTheme } from '../../../theme/useTheme';
 import { Palette } from '../../../theme/palette';
+import { AppStackParamList } from '../../../app/types';
 
 const HISTORY_PREVIEW_LIMIT = 4;
 
@@ -152,6 +155,7 @@ export function WordListScreen() {
   const { entries, hasMore, loadMore, loading, loadingMore } = useWordCatalog();
   const { favorites, isFavorite, toggle } = useFavorites();
   const { history, record } = useWordHistory();
+  const navigation = useNavigation<NativeStackNavigationProp<AppStackParamList, 'WordList'>>();
 
   const recentHistory = history.slice(0, HISTORY_PREVIEW_LIMIT);
   const filteredEntries = useMemo(() => {
@@ -162,12 +166,17 @@ export function WordListScreen() {
     return entries.filter((term) => term.toLowerCase().includes(normalized));
   }, [entries, searchTerm]);
 
+  const handleViewDetails = (term: string) => {
+    record(term);
+    navigation.navigate('WordDetail', { word: term });
+  };
+
   const renderWord = ({ item }: ListRenderItemInfo<string>) => (
     <WordCard
       term={item}
       isFavorite={isFavorite(item)}
       onToggleFavorite={() => toggle(item, isFavorite(item))}
-      onViewDetails={() => record(item)}
+      onViewDetails={() => handleViewDetails(item)}
     />
   );
 
