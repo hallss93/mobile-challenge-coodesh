@@ -94,16 +94,17 @@ Para tirar dúvidas sobre o processo envie uma mensagem diretamente a um especia
 
 1. Navegue até o diretório do projeto mobile: `cd app`.  
 2. Instale dependências: `npm install`.  
-3. Inicie o Expo: `npm start` (ou `npm run android`/`npm run ios`).  
-4. Para lint e testes: `npm run lint` e `npm run test`.  
-5. Defina as variáveis `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_PROJECT_ID`, `FIREBASE_APP_ID` e `FIREBASE_DAILY_WRITE_LIMIT` no `.env` (ou copie do `.env.example`). Os campos `FIREBASE_STORAGE_BUCKET` e `FIREBASE_MESSAGING_SENDER_ID` podem ficar vazios se não estiver usando features específicas.  
-6. Reinicie o Expo após alterar qualquer campo do `.env`, pois o `app.config.js` carrega essas variáveis antes de empacotar o código.
-6. Para popular o Firestore execute `npm run import:firebase-words -- --offset=0`. O script lê `words.json`, insere lote a lote e respeita `FIREBASE_DAILY_WRITE_LIMIT=15000` por padrão para não exceder as 20.000 gravações diárias do plano Spark.
+3. Defina as variáveis do Firebase no `.env` (ou copie do `.env.example`), incluindo `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_PROJECT_ID`, `FIREBASE_APP_ID` e `FIREBASE_DAILY_WRITE_LIMIT` (storage e messaging podem ficar vazios se não usados).  
+4. Como o `app.config.js` injeta esses valores no Expo, **reinicie o bundler** sempre que alterar o `.env`.  
+5. Inicie o Expo: `npm start` (ou `npm run android`/`npm run ios`).  
+6. Para lint e testes: `npm run lint` e `npm run test`.  
+7. Para popular o Firestore execute `npm run import:firebase-words -- --offset=0`. O script lê `app/assets/words.json`, grava a coleção `words` em lotes de 500 e obedece a `FIREBASE_DAILY_WRITE_LIMIT=15000` para preservar a margem de 5.000 gravações abaixo do teto de 20.000/dia do plano Spark.
 
 ## Importação inicial no Firebase
 
-1. Garanta que `.env` e `.env.example` definem as variáveis `DICTIONARY_BASE_URL`, o conjunto obrigatório de `FIREBASE_*` (API key, authDomain, projectId, appId) e `FIREBASE_DAILY_WRITE_LIMIT=15000`; storage bucket e messaging sender são opcionais neste cenário. Essas variáveis são injetadas no `app.config.js` e expostas via `Constants.expoConfig?.extra`, portanto sempre reinicie o Expo após qualquer alteração no `.env`.
-2. Copie o arquivo `app/firebase-adminsdk.json` para o seu ambiente (ou use um service account equivalente) para que o script admin possa autenticar a gravação no Firestore.  
-3. A lista oficial para importar vive em `app/assets/words.json`; o script `npm run import:firebase-words` lê esse JSON, ordena os termos e escreve lotes de 500 documentos em `collection('words')`.  
-4. Execute `npm run import:firebase-words -- --offset=0`; o script respeita `FIREBASE_DAILY_WRITE_LIMIT`, então ele interrompe depois de 15.000 gravações.  
-5. Caso a base supere 15.000 termos, repita o comando com `--offset=N` ou use `FIREBASE_IMPORT_OFFSET` no `.env` para continuar exatamente de onde parou, mantendo o limite diário do Spark.
+1. Garanta que `.env` (e `.env.example`) definem `DICTIONARY_BASE_URL`, o conjunto obrigatório de `FIREBASE_*` (API key, authDomain, projectId, appId) e `FIREBASE_DAILY_WRITE_LIMIT=15000`. Como o Expo injeta esses valores via `app.config.js`/`Constants.expoConfig?.extra`, sempre reinicie o bundler após qualquer alteração no `.env`.  
+2. No Console Firebase, registre um app (web) e copie o `apiKey`, `authDomain`, `projectId`, `appId` e as outras informações necessárias direto para o `.env`.  
+3. Copie o arquivo `app/firebase-adminsdk.json` (ou seu service account) para o diretório `app/` para que o script `npm run import:firebase-words` possa autenticar no Firestore.  
+4. Garanta que as regras da coleção `words` liberam leitura pública (ex.: `allow read: if true; allow write: if false;`) ou ajustam para seu fluxo de autenticação. Isso evita `Missing or insufficient permissions` quando o aplicativo consulta os termos.  
+5. O script `npm run import:firebase-words` lê `app/assets/words.json`, ordena os termos, grava lotes de 500 em `collection('words')` e respeita `FIREBASE_DAILY_WRITE_LIMIT` para manter a gravação diária abaixo de 20.000.  
+6. Execute o script com `npm run import:firebase-words -- --offset=0`; se houver mais de 15.000 termos, repita com `--offset=N` (ou configure `FIREBASE_IMPORT_OFFSET` no `.env`) para continuar da última palavra importada sem ultrapassar o limite diário.
