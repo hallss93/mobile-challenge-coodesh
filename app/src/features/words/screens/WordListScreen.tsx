@@ -17,6 +17,7 @@ import { useWordHistory } from '../hooks/useWordHistory';
 import { useTheme } from '../../../theme/useTheme';
 import { Palette } from '../../../theme/palette';
 import { AppStackParamList } from '../../../app/types';
+import { useInfiniteWordSearch } from '../hooks/useInfiniteWordSearch';
 
 const HISTORY_PREVIEW_LIMIT = 4;
 const PLACEHOLDER_COUNT = 5;
@@ -245,9 +246,18 @@ export function WordListScreen() {
     </View>
   );
 
+  const { ref: sentinelRef } = useInfiniteWordSearch({
+    hasMore,
+    onLoadMore: loadMore,
+  });
+
   const listFooterComponent = loadingMore ? (
-    <View style={styles.footer}>
+    <View style={styles.footer} ref={sentinelRef}>
       <ActivityIndicator color={palette.accent} />
+      <Text style={styles.footerText}>Carregando mais termos...</Text>
+    </View>
+  ) : hasMore ? (
+    <View style={styles.footer} ref={sentinelRef}>
       <Text style={styles.footerText}>Carregando mais termos...</Text>
     </View>
   ) : null;
