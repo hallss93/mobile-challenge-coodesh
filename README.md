@@ -83,3 +83,27 @@ A API não possui endpoint com a lista de palavras. Essa lista pode ser carregad
 ## Suporte
 
 Para tirar dúvidas sobre o processo envie uma mensagem diretamente a um especialista no chat da plataforma. 
+
+## Armazenamento local e persistência
+
+- O catálogo das palavras é carregado diretamente da coleção `words` no Firestore, permitindo que qualquer alteração ou expansão da lista ocorra fora do bundle e mantendo o app sincronizado com o backend.  
+- Histórico e favoritos continuam persistindo via `AsyncStorage` (`WordRepository`), garantindo que esses dados sobrevivam a reinícios e funcionem mesmo sem conectividade com o Firebase.  
+- O cache de definições reutiliza `core/cache/localCache.ts`, com a API externa (Free Dictionary API) ainda sendo a fonte para fonética e significados.
+
+## Execução
+
+1. Navegue até o diretório do projeto mobile: `cd app`.  
+2. Instale dependências: `npm install`.  
+3. Inicie o Expo: `npm start` (ou `npm run android`/`npm run ios`).  
+4. Para lint e testes: `npm run lint` e `npm run test`.  
+5. Defina as variáveis `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_PROJECT_ID`, `FIREBASE_APP_ID` e `FIREBASE_DAILY_WRITE_LIMIT` no `.env` (ou copie do `.env.example`). Os campos `FIREBASE_STORAGE_BUCKET` e `FIREBASE_MESSAGING_SENDER_ID` podem ficar vazios se não estiver usando features específicas.  
+6. Reinicie o Expo após alterar qualquer campo do `.env`, pois o `app.config.js` carrega essas variáveis antes de empacotar o código.
+6. Para popular o Firestore execute `npm run import:firebase-words -- --offset=0`. O script lê `words.json`, insere lote a lote e respeita `FIREBASE_DAILY_WRITE_LIMIT=15000` por padrão para não exceder as 20.000 gravações diárias do plano Spark.
+
+## Importação inicial no Firebase
+
+1. Garanta que `.env` e `.env.example` definem as variáveis `DICTIONARY_BASE_URL`, o conjunto obrigatório de `FIREBASE_*` (API key, authDomain, projectId, appId) e `FIREBASE_DAILY_WRITE_LIMIT=15000`; storage bucket e messaging sender são opcionais neste cenário. Essas variáveis são injetadas no `app.config.js` e expostas via `Constants.expoConfig?.extra`, portanto sempre reinicie o Expo após qualquer alteração no `.env`.
+2. Copie o arquivo `app/firebase-adminsdk.json` para o seu ambiente (ou use um service account equivalente) para que o script admin possa autenticar a gravação no Firestore.  
+3. A lista oficial para importar vive em `app/assets/words.json`; o script `npm run import:firebase-words` lê esse JSON, ordena os termos e escreve lotes de 500 documentos em `collection('words')`.  
+4. Execute `npm run import:firebase-words -- --offset=0`; o script respeita `FIREBASE_DAILY_WRITE_LIMIT`, então ele interrompe depois de 15.000 gravações.  
+5. Caso a base supere 15.000 termos, repita o comando com `--offset=N` ou use `FIREBASE_IMPORT_OFFSET` no `.env` para continuar exatamente de onde parou, mantendo o limite diário do Spark.

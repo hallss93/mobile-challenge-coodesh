@@ -1,41 +1,96 @@
 import { FlatList, ListRenderItemInfo, StyleSheet, Text, View } from 'react-native';
 import { Button } from '../../../shared/components/Button';
+import { useFavorites } from '../hooks/useFavorites';
+import { useWordCatalog } from '../hooks/useWordCatalog';
+import { useWordHistory } from '../hooks/useWordHistory';
 
-const words = [] as const;
+type WordItem = string;
 
-type WordItem = (typeof words)[number];
-
-const renderWord = ({ item }: ListRenderItemInfo<WordItem>) => <WordCard word={item} />;
 const Separator = () => <View style={styles.separator} />;
 
-function WordCard({ word }: { word: WordItem }) {
+function WordCard({
+  term,
+  isFavorite,
+  onToggleFavorite,
+  onViewDetails,
+}: {
+  term: WordItem;
+  isFavorite: boolean;
+  onToggleFavorite: () => void;
+  onViewDetails: () => void;
+}) {
   return (
     <View style={styles.card}>
       <View style={styles.cardHeader}>
-        <Text style={styles.word}>{word.term}</Text>
-        <Text style={styles.phonetic}>{word.phonetic}</Text>
+        <Text style={styles.word}>{term}</Text>
+        <Text style={styles.badge}>{isFavorite ? 'Favorito' : 'Em aberto'}</Text>
       </View>
-      <Text style={styles.meaning}>{word.meaning}</Text>
-      <Text style={styles.example}>{word.example}</Text>
+      <Text style={styles.description}>
+        Toque em “Detalhes” para carregar a definição oficial pelo Free Dictionary API.
+      </Text>
       <View style={styles.actions}>
-        <Button label="Favoritar" accessibilityLabel={`Favoritar ${word.term}`} />
-        <Button label="Detalhes" accessibilityLabel={`Ver detalhes de ${word.term}`} />
+        <Button
+          label={isFavorite ? 'Remover favorito' : 'Favoritar'}
+          accessibilityLabel={`Favoritar ${term}`}
+          onPress={onToggleFavorite}
+        />
+        <Button
+          label="Detalhes"
+          accessibilityLabel={`Ver detalhes de ${term}`}
+          onPress={onViewDetails}
+        />
       </View>
     </View>
   );
 }
 
 export function WordListScreen() {
+  const { entries, hasMore, loadMore, loading, loadingMore } = useWordCatalog();
+  const { isFavorite, toggle } = useFavorites();
+  const { history, record } = useWordHistory();
+
+  const renderWord = ({ item }: ListRenderItemInfo<WordItem>) => (
+    <WordCard
+      term={item}
+      isFavorite={isFavorite(item)}
+      onToggleFavorite={() => toggle(item, isFavorite(item))}
+      onViewDetails={() => record(item)}
+    />
+  );
+
+  if (loading) {
+    return (
+      <View style={styles.loader}>
+        <Text style={styles.loading}>Carregando palavras…</Text>
+      </View>
+    );
+  }
+
   return (
     <View style={styles.root}>
       <Text style={styles.title}>Palavras para explorar</Text>
       <FlatList
-        data={words}
-        keyExtractor={(item) => item.id}
+        data={entries}
+        keyExtractor={(item) => item}
         contentContainerStyle={styles.list}
         renderItem={renderWord}
         ItemSeparatorComponent={Separator}
+        onEndReached={() => {
+          if (hasMore) {
+            loadMore();
+          }
+        }}
+        onEndReachedThreshold={0.4}
+        ListFooterComponent={loadingMore ? <Text style={styles.loading}>Carregando mais...</Text> : null}
       />
+      {history.length > 0 && (
+        <View style={styles.history}>
+          <Text style={styles.historyTitle}>Histórico recente</Text>
+          <Text style={styles.historyItems} numberOfLines={2}>
+            {history.map((item) => item.term).join(', ')}
+          </Text>
+        </View>
+      )}
     </View>
   );
 }
@@ -78,16 +133,13 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#0f172a',
   },
-  phonetic: {
-    fontSize: 14,
-    color: '#475569',
+  badge: {
+    fontSize: 12,
+    color: '#0f172a',
+    fontWeight: '600',
+    textTransform: 'uppercase',
   },
-  meaning: {
-    fontSize: 16,
-    color: '#334155',
-    marginBottom: 4,
-  },
-  example: {
+  description: {
     fontSize: 14,
     color: '#475569',
     marginBottom: 12,
@@ -95,5 +147,31 @@ const styles = StyleSheet.create({
   actions: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+  },
+  loading: {
+    marginTop: 12,
+    textAlign: 'center',
+    color: '#475569',
+  },
+  history: {
+    marginTop: 16,
+    padding: 12,
+    borderRadius: 12,
+    backgroundColor: '#e0e7ff',
+  },
+  historyTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#1d4ed8',
+    marginBottom: 4,
+  },
+  historyItems: {
+    fontSize: 13,
+    color: '#1e293b',
+  },
+  loader: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });
