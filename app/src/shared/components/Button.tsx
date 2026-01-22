@@ -1,26 +1,32 @@
 import { StyleSheet, Text, TouchableOpacity, TouchableOpacityProps } from 'react-native';
+import { palette } from '../../theme/palette';
 
 type Props = TouchableOpacityProps & {
   label: string;
+  labelStyle?: TouchableOpacityProps['style'];
 };
 
-export function Button({ label, ...props }: Props) {
+export function Button({ label, labelStyle, ...props }: Props) {
   return (
     <TouchableOpacity {...props} style={[styles.button, props.style]}>
-      <Text style={styles.label}>{label}</Text>
+      <Text style={[styles.label, labelStyle]}>{label}</Text>
     </TouchableOpacity>
   );
 }
 
 const styles = StyleSheet.create({
   button: {
-    padding: 12,
-    backgroundColor: '#1b4f72',
-    borderRadius: 8,
+    paddingVertical: 12,
+    paddingHorizontal: 18,
+    backgroundColor: palette.accent,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    elevation: 2,
   },
   label: {
-    color: '#fff',
-    textAlign: 'center',
-    fontWeight: 'bold',
+    color: palette.textHigh,
+    fontWeight: '700',
+    fontSize: 14,
   },
 });

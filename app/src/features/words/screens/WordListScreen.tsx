@@ -1,55 +1,28 @@
-import { FlatList, ListRenderItemInfo, StyleSheet, Text, View } from 'react-native';
-import { Button } from '../../../shared/components/Button';
+import {
+  ActivityIndicator,
+  FlatList,
+  ListRenderItemInfo,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { WordCard } from '../components/WordCard';
 import { useFavorites } from '../hooks/useFavorites';
 import { useWordCatalog } from '../hooks/useWordCatalog';
 import { useWordHistory } from '../hooks/useWordHistory';
 
-type WordItem = string;
+import { palette } from '../../../theme/palette';
 
-const Separator = () => <View style={styles.separator} />;
-
-function WordCard({
-  term,
-  isFavorite,
-  onToggleFavorite,
-  onViewDetails,
-}: {
-  term: WordItem;
-  isFavorite: boolean;
-  onToggleFavorite: () => void;
-  onViewDetails: () => void;
-}) {
-  return (
-    <View style={styles.card}>
-      <View style={styles.cardHeader}>
-        <Text style={styles.word}>{term}</Text>
-        <Text style={styles.badge}>{isFavorite ? 'Favorito' : 'Em aberto'}</Text>
-      </View>
-      <Text style={styles.description}>
-        Toque em “Detalhes” para carregar a definição oficial pelo Free Dictionary API.
-      </Text>
-      <View style={styles.actions}>
-        <Button
-          label={isFavorite ? 'Remover favorito' : 'Favoritar'}
-          accessibilityLabel={`Favoritar ${term}`}
-          onPress={onToggleFavorite}
-        />
-        <Button
-          label="Detalhes"
-          accessibilityLabel={`Ver detalhes de ${term}`}
-          onPress={onViewDetails}
-        />
-      </View>
-    </View>
-  );
-}
+const HISTORY_PREVIEW_LIMIT = 4;
 
 export function WordListScreen() {
   const { entries, hasMore, loadMore, loading, loadingMore } = useWordCatalog();
-  const { isFavorite, toggle } = useFavorites();
+  const { favorites, isFavorite, toggle } = useFavorites();
   const { history, record } = useWordHistory();
 
-  const renderWord = ({ item }: ListRenderItemInfo<WordItem>) => (
+  const recentHistory = history.slice(0, HISTORY_PREVIEW_LIMIT);
+
+  const renderWord = ({ item }: ListRenderItemInfo<string>) => (
     <WordCard
       term={item}
       isFavorite={isFavorite(item)}
@@ -58,120 +31,193 @@ export function WordListScreen() {
     />
   );
 
-  if (loading) {
-    return (
-      <View style={styles.loader}>
-        <Text style={styles.loading}>Carregando palavras…</Text>
+  const renderListHeader = () => (
+    <View style={styles.listHeader}>
+      <Text style={styles.subtitle}>
+        Selecione palavras que também podem virar favoritos ou pesquisas rápidas.
+      </Text>
+      <View style={styles.statsRow}>
+        <View style={styles.statCard}>
+          <Text style={styles.statLabel}>Favoritos salvos</Text>
+          <Text style={styles.statValue}>{favorites.length}</Text>
+        </View>
+        <View style={styles.statCard}>
+          <Text style={styles.statLabel}>Histórico</Text>
+          <Text style={styles.statValue}>{history.length}</Text>
+        </View>
       </View>
-    );
-  }
+      {recentHistory.length > 0 && (
+        <View style={styles.history}>
+          <Text style={styles.historyTitle}>Histórico recente</Text>
+          <View style={styles.historyChips}>
+            {recentHistory.map((entry) => (
+              <View key={entry.wordId} style={styles.historyChip}>
+                <Text style={styles.historyChipLabel}>{entry.term}</Text>
+              </View>
+            ))}
+          </View>
+        </View>
+      )}
+    </View>
+  );
+
+  const listFooterComponent = loadingMore ? (
+    <View style={styles.footer}>
+      <ActivityIndicator color={palette.accent} />
+      <Text style={styles.footerText}>Carregando mais termos...</Text>
+    </View>
+  ) : null;
+
+  const listEmptyComponent = loading ? (
+    <View style={styles.emptyState}>
+      <ActivityIndicator size="large" color={palette.accent} />
+      <Text style={styles.emptyText}>Carregando palavras...</Text>
+    </View>
+  ) : (
+    <View style={styles.emptyState}>
+      <Text style={styles.emptyText}>Nenhum termo disponível no momento.</Text>
+    </View>
+  );
 
   return (
-    <View style={styles.root}>
-      <Text style={styles.title}>Palavras para explorar</Text>
+    <View style={styles.screen}>
+      <View style={styles.backgroundGlow} />
+      <View style={styles.hero}>
+        <Text style={styles.title}>Explorar palavras</Text>
+        <Text style={styles.heroDescription}>
+          O catálogo vem direto da coleção `words` no Firestore. Role a lista infinitamente e toque em “Detalhes”
+          para buscar a definição oficial.
+        </Text>
+      </View>
       <FlatList
         data={entries}
         keyExtractor={(item) => item}
-        contentContainerStyle={styles.list}
         renderItem={renderWord}
-        ItemSeparatorComponent={Separator}
+        contentContainerStyle={styles.list}
+        ListHeaderComponent={renderListHeader}
+        ListFooterComponent={listFooterComponent}
+        ListEmptyComponent={listEmptyComponent}
         onEndReached={() => {
           if (hasMore) {
             loadMore();
           }
         }}
         onEndReachedThreshold={0.4}
-        ListFooterComponent={loadingMore ? <Text style={styles.loading}>Carregando mais...</Text> : null}
       />
-      {history.length > 0 && (
-        <View style={styles.history}>
-          <Text style={styles.historyTitle}>Histórico recente</Text>
-          <Text style={styles.historyItems} numberOfLines={2}>
-            {history.map((item) => item.term).join(', ')}
-          </Text>
-        </View>
-      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: {
+  screen: {
     flex: 1,
-    backgroundColor: '#f1f5f9',
-    padding: 16,
+    backgroundColor: palette.background,
+    padding: 20,
+  },
+  backgroundGlow: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 220,
+    backgroundColor: palette.card,
+    borderBottomLeftRadius: 40,
+    borderBottomRightRadius: 40,
+  },
+  hero: {
+    marginTop: 28,
+    marginBottom: 16,
   },
   title: {
-    fontSize: 24,
-    fontWeight: '700',
-    marginBottom: 12,
-    color: '#0f172a',
-  },
-  list: {
-    paddingBottom: 24,
-  },
-  separator: {
-    height: 12,
-  },
-  card: {
-    backgroundColor: '#fff',
-    borderRadius: 18,
-    padding: 18,
-    shadowColor: '#0f172a',
-    shadowOpacity: 0.08,
-    shadowOffset: { width: 0, height: 4 },
-    shadowRadius: 12,
-    elevation: 4,
-  },
-  cardHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    fontSize: 28,
+    fontWeight: '800',
+    color: palette.textHigh,
     marginBottom: 8,
   },
-  word: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: '#0f172a',
+  heroDescription: {
+    color: palette.textMedium,
+    fontSize: 16,
+    lineHeight: 22,
   },
-  badge: {
+  list: {
+    paddingTop: 16,
+    paddingBottom: 40,
+  },
+  listHeader: {
+    marginBottom: 16,
+  },
+  subtitle: {
+    color: palette.textMedium,
+    fontSize: 15,
+    marginBottom: 16,
+  },
+  statsRow: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  statCard: {
+    flex: 1,
+    backgroundColor: palette.cardHighlight,
+    borderRadius: 16,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: palette.border,
+  },
+  statLabel: {
+    color: palette.textMuted,
     fontSize: 12,
-    color: '#0f172a',
-    fontWeight: '600',
     textTransform: 'uppercase',
   },
-  description: {
-    fontSize: 14,
-    color: '#475569',
-    marginBottom: 12,
-  },
-  actions: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  loading: {
-    marginTop: 12,
-    textAlign: 'center',
-    color: '#475569',
+  statValue: {
+    color: palette.textHigh,
+    fontSize: 24,
+    fontWeight: '700',
+    marginTop: 4,
   },
   history: {
     marginTop: 16,
-    padding: 12,
-    borderRadius: 12,
-    backgroundColor: '#e0e7ff',
   },
   historyTitle: {
-    fontSize: 16,
+    color: palette.textHigh,
     fontWeight: '600',
-    color: '#1d4ed8',
-    marginBottom: 4,
+    marginBottom: 8,
   },
-  historyItems: {
-    fontSize: 13,
-    color: '#1e293b',
+  historyChips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
   },
-  loader: {
-    flex: 1,
-    justifyContent: 'center',
+  historyChip: {
+    backgroundColor: palette.card,
+    borderColor: palette.border,
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    marginRight: 6,
+    marginBottom: 6,
+  },
+  historyChipLabel: {
+    color: palette.textMedium,
+    fontSize: 12,
+  },
+  emptyState: {
     alignItems: 'center',
+    marginTop: 60,
+  },
+  emptyText: {
+    color: palette.textMuted,
+    marginTop: 12,
+    fontSize: 14,
+  },
+  footer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 16,
+  },
+  footerText: {
+    color: palette.textMedium,
   },
 });
