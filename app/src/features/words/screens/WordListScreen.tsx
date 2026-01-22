@@ -4,9 +4,10 @@ import {
   ListRenderItemInfo,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from 'react-native';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { WordCard } from '../components/WordCard';
 import { useFavorites } from '../hooks/useFavorites';
 import { useWordCatalog } from '../hooks/useWordCatalog';
@@ -54,6 +55,19 @@ const createStyles = (palette: Palette) =>
     },
     listHeader: {
       marginBottom: 16,
+    },
+    searchContainer: {
+      marginTop: 16,
+      marginBottom: 8,
+    },
+    searchInput: {
+      backgroundColor: palette.cardHighlight,
+      borderRadius: 12,
+      paddingHorizontal: 16,
+      paddingVertical: 12,
+      color: palette.textHigh,
+      borderWidth: 1,
+      borderColor: palette.border,
     },
     subtitle: {
       color: palette.textMedium,
@@ -134,11 +148,19 @@ const createStyles = (palette: Palette) =>
 export function WordListScreen() {
   const { palette } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
+  const [searchTerm, setSearchTerm] = useState('');
   const { entries, hasMore, loadMore, loading, loadingMore } = useWordCatalog();
   const { favorites, isFavorite, toggle } = useFavorites();
   const { history, record } = useWordHistory();
 
   const recentHistory = history.slice(0, HISTORY_PREVIEW_LIMIT);
+  const filteredEntries = useMemo(() => {
+    if (!searchTerm.trim()) {
+      return entries;
+    }
+    const normalized = searchTerm.trim().toLowerCase();
+    return entries.filter((term) => term.toLowerCase().includes(normalized));
+  }, [entries, searchTerm]);
 
   const renderWord = ({ item }: ListRenderItemInfo<string>) => (
     <WordCard
@@ -169,7 +191,7 @@ export function WordListScreen() {
           <Text style={styles.historyTitle}>Histórico recente</Text>
           <View style={styles.historyChips}>
             {recentHistory.map((entry) => (
-              <View key={entry.wordId} style={styles.historyChip}>
+              <View key={`${entry.wordId}-${entry.viewedAt}`} style={styles.historyChip}>
                 <Text style={styles.historyChipLabel}>{entry.term}</Text>
               </View>
             ))}
@@ -207,9 +229,18 @@ export function WordListScreen() {
           para buscar a definição oficial.
         </Text>
       </View>
+      <View style={styles.searchContainer}>
+        <TextInput
+          value={searchTerm}
+          onChangeText={setSearchTerm}
+          placeholder="Pesquisar palavra"
+          placeholderTextColor={palette.textMuted}
+          style={styles.searchInput}
+        />
+      </View>
       <FlatList
-        data={entries}
-        keyExtractor={(item) => item}
+        data={filteredEntries}
+        keyExtractor={(item, index) => `${item}-${index}`}
         renderItem={renderWord}
         contentContainerStyle={styles.list}
         ListHeaderComponent={renderListHeader}

@@ -43,3 +43,4 @@ Este pacote Expo/React Native entrega a interface móvel do desafio: lista pagin
 - As definições continuam vindo da `Free Dictionary API`, com cache via `core/cache/localCache.ts`.
 - O script de importação é assíncrono e faz validações de limites e offsets para não exceder o plano gratuito do Firebase.
 - A interface usa cartões elevados, chips e um header escuro com textos claros, reforçando o visual moderno centrado na palavra em foco.
+- Há uma barra de busca logo abaixo do hero que filtra os termos já carregados, o que facilita encontrar palavras específicas antes mesmo de abrir os detalhes.
