@@ -6,6 +6,7 @@ import { useTheme } from '../../../theme/useTheme';
 import { AppStackParamList } from '../../../app/types';
 import { Toolbar } from '../../words/components/Toolbar';
 import { useWordHistory } from '../../words/hooks/useWordHistory';
+import { Button } from '../../../shared/components/Button';
 
 const createStyles = (palette: ReturnType<typeof useTheme>['palette']) =>
   ({
@@ -62,7 +63,7 @@ export function HistoryScreen() {
   const { palette } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
   const navigation = useNavigation<NativeStackNavigationProp<AppStackParamList, 'WordDetail'>>();
-  const { history } = useWordHistory();
+  const { history, reset } = useWordHistory();
 
   const renderEntry = ({ item }: { item: { term: string; viewedAt: string; wordId: string } }) => (
     <TouchableOpacity style={styles.entry} onPress={() => navigation.navigate('WordDetail', { word: item.term })}>
@@ -84,6 +85,11 @@ export function HistoryScreen() {
           keyExtractor={(item) => item.wordId}
           renderItem={renderEntry}
           contentContainerStyle={styles.list}
+          ListFooterComponent={() => (
+            <View style={{ padding: 20 }}>
+              <Button label="Limpar histórico" onPress={reset} />
+            </View>
+          )}
         />
       )}
     </View>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { HistoryEntry, getHistory, markWordAsViewed } from '../repos/wordRepository';
+import { HistoryEntry, getHistory, markWordAsViewed, clearHistory } from '../repos/wordRepository';
 
 export function useWordHistory() {
   const [history, setHistory] = useState<HistoryEntry[]>([]);
@@ -13,8 +13,14 @@ export function useWordHistory() {
     setHistory(next);
   }, []);
 
+  const reset = useCallback(async () => {
+    await clearHistory();
+    setHistory([]);
+  }, []);
+
   return {
     history,
     record,
+    reset,
   };
 }

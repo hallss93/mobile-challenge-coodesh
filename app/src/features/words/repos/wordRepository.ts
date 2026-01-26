@@ -77,3 +77,7 @@ export async function markWordAsViewed(term: string): Promise<HistoryEntry[]> {
   await persistHistory(next);
   return next;
 }
+
+export async function clearHistory(): Promise<void> {
+  await persistHistory([]);
+}
