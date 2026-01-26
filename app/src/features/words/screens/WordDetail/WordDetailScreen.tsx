@@ -2,6 +2,7 @@ import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'rea
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { useEffect, useMemo, useState } from 'react';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import * as Speech from 'expo-speech';
 import { useTheme } from '../../../../theme/useTheme';
 import { AppStackParamList } from '../../../../app/types';
 import { getWord } from '../../services/dictionaryService';
@@ -10,6 +11,7 @@ import { createStyles } from './WordDetailScreen.styles';
 import { Toolbar } from '../../components/Toolbar';
 import { MeaningList } from '../../components/MeaningList';
 import { useFavorites } from '../../../favorites/context/FavoritesContext';
+import { Button } from '../../../../shared/components/Button';
 
 export function WordDetailScreen() {
   const { palette } = useTheme();
@@ -21,6 +23,8 @@ export function WordDetailScreen() {
   const [wordDetail, setWordDetail] = useState<Word | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [speaking, setSpeaking] = useState(false);
+  const [speechError, setSpeechError] = useState<string | null>(null);
 
   useEffect(() => {
     setLoading(true);
@@ -33,6 +37,31 @@ export function WordDetailScreen() {
       })
       .finally(() => setLoading(false));
   }, [route.params.word]);
+
+  useEffect(() => {
+    return () => {
+      Speech.stop();
+    };
+  }, []);
+
+  const speakWord = () => {
+    if (!wordDetail) return;
+    setSpeechError(null);
+    if (speaking) {
+      Speech.stop();
+      setSpeaking(false);
+      return;
+    }
+
+    setSpeaking(true);
+    Speech.speak(wordDetail.word, {
+      onDone: () => setSpeaking(false),
+      onError: (e) => {
+        setSpeechError('Não foi possível reproduzir o áudio.');
+        setSpeaking(false);
+      },
+    });
+  };
 
   if (loading) {
     return (
@@ -63,6 +92,8 @@ export function WordDetailScreen() {
               {isFavorite(wordDetail?.word ?? route.params.word) ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
             </Text>
           </TouchableOpacity>
+          <Button label={speaking ? 'Parar áudio' : 'Ouvir'} onPress={speakWord} style={{ marginTop: 12 }} />
+          {speechError && <Text style={styles.favoriteLabel}>{speechError}</Text>}
         </View>
         {error ? (
           <Text style={styles.error}>{error}</Text>
