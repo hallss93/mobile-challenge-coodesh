@@ -164,10 +164,6 @@ export function WordListScreen() {
       <View style={styles.backgroundGlow} />
       <View style={styles.hero}>
         <Text style={styles.title}>Explorar palavras</Text>
-        <Text style={styles.heroDescription}>
-          O catálogo vem direto da coleção `words` no Firestore. Role a lista infinitamente e toque em “Detalhes”
-          para buscar a definição oficial.
-        </Text>
       </View>
       <View style={styles.searchContainer}>
         <TextInput
