@@ -77,21 +77,23 @@ export function WordDetailScreen() {
       <Toolbar title={wordDetail?.word ?? route.params.word} onBack={() => navigation.goBack()} />
       <ScrollView style={styles.content} contentContainerStyle={{ paddingTop: 16, paddingBottom: 40 }}>
         <View style={styles.hero}>
-          <Text style={styles.title}>{wordDetail?.word ?? route.params.word}</Text>
+          <View style={styles.titleRow}>
+            <Text style={styles.title}>{wordDetail?.word ?? route.params.word}</Text>
+            <TouchableOpacity
+              style={styles.favoriteIcon}
+              onPress={() => {
+                const term = wordDetail?.word ?? route.params.word;
+                toggleFavorite(term, isFavorite(term));
+              }}
+            >
+              <Text style={[styles.favoriteLabel, isFavorite(wordDetail?.word ?? route.params.word) && styles.favoriteLabelActive]}>
+                {isFavorite(wordDetail?.word ?? route.params.word) ? '❤️' : '🤍'}
+              </Text>
+            </TouchableOpacity>
+          </View>
           {wordDetail?.phonetics?.[0]?.text && (
             <Text style={styles.phonetic}>{wordDetail.phonetics[0].text}</Text>
           )}
-          <TouchableOpacity
-            style={styles.favoriteButton}
-            onPress={() => {
-              const term = wordDetail?.word ?? route.params.word;
-              toggleFavorite(term, isFavorite(term));
-            }}
-          >
-            <Text style={[styles.favoriteLabel, isFavorite(wordDetail?.word ?? route.params.word) && styles.favoriteLabelActive]}>
-              {isFavorite(wordDetail?.word ?? route.params.word) ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
-            </Text>
-          </TouchableOpacity>
           <TouchableOpacity style={styles.playButton} onPress={speakWord}>
             <Text style={[styles.playIcon, speaking && styles.playIconActive]}>{speaking ? '⏹' : '▶'}</Text>
             <Text style={styles.playLabel}>{speaking ? 'Parar audio' : 'Ouvir'}</Text>

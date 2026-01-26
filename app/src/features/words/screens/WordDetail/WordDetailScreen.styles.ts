@@ -39,6 +39,11 @@ export const createStyles = (palette: Palette) =>
     hero: {
       marginBottom: 18,
     },
+    titleRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+    },
     title: {
       fontSize: 28,
       fontWeight: '800',
@@ -60,6 +65,14 @@ export const createStyles = (palette: Palette) =>
     },
     favoriteLabelActive: {
       color: palette.accent,
+    },
+    favoriteIcon: {
+      borderRadius: 999,
+      borderWidth: 1,
+      borderColor: palette.border,
+      padding: 4,
+      alignItems: 'center',
+      justifyContent: 'center',
     },
     playButton: {
       marginTop: 12,
