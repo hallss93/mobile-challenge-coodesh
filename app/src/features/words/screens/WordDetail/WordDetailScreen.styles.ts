@@ -44,6 +44,23 @@ export const createStyles = (palette: Palette) =>
       fontWeight: '800',
       color: palette.textHigh,
     },
+    favoriteButton: {
+      marginTop: 12,
+      alignSelf: 'flex-start',
+      paddingVertical: 8,
+      paddingHorizontal: 16,
+      borderRadius: 999,
+      borderWidth: 1,
+      borderColor: palette.border,
+    },
+    favoriteLabel: {
+      fontSize: 14,
+      fontWeight: '600',
+      color: palette.textMuted,
+    },
+    favoriteLabelActive: {
+      color: palette.accent,
+    },
     phonetic: {
       color: palette.accent,
       marginTop: 4,

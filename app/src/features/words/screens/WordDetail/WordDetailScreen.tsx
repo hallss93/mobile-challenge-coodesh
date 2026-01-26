@@ -1,4 +1,4 @@
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { useEffect, useMemo, useState } from 'react';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -9,12 +9,14 @@ import { Word } from '../../../types';
 import { createStyles } from './WordDetailScreen.styles';
 import { Toolbar } from '../../components/Toolbar';
 import { MeaningList } from '../../components/MeaningList';
+import { useFavorites } from '../../../../favorites/context/FavoritesContext';
 
 export function WordDetailScreen() {
   const { palette } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
   const route = useRoute<RouteProp<AppStackParamList, 'WordDetail'>>();
   const navigation = useNavigation<NativeStackNavigationProp<AppStackParamList, 'WordDetail'>>();
+  const { isFavorite, toggleFavorite } = useFavorites();
 
   const [wordDetail, setWordDetail] = useState<Word | null>(null);
   const [loading, setLoading] = useState(true);
@@ -50,6 +52,17 @@ export function WordDetailScreen() {
           {wordDetail?.phonetics?.[0]?.text && (
             <Text style={styles.phonetic}>{wordDetail.phonetics[0].text}</Text>
           )}
+          <TouchableOpacity
+            style={styles.favoriteButton}
+            onPress={() => {
+              const term = wordDetail?.word ?? route.params.word;
+              toggleFavorite(term, isFavorite(term));
+            }}
+          >
+            <Text style={[styles.favoriteLabel, isFavorite(wordDetail?.word ?? route.params.word) && styles.favoriteLabelActive]}>
+              {isFavorite(wordDetail?.word ?? route.params.word) ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
+            </Text>
+          </TouchableOpacity>
         </View>
         {error ? (
           <Text style={styles.error}>{error}</Text>
