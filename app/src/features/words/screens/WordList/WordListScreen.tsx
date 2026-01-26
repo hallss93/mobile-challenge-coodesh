@@ -29,7 +29,7 @@ export function WordListScreen() {
   const styles = useMemo(() => createStyles(palette), [palette]);
   const [searchTerm, setSearchTerm] = useState('');
   const { entries, hasMore, loadMore, loading, loadingMore } = useWordCatalog();
-  const { favorites, isFavorite, toggle } = useFavorites();
+  const { favorites, isFavorite, toggleFavorite } = useFavorites();
   const { history, record } = useWordHistory();
   const { results: searchResults, loading: searchLoading, error: searchError } = useWordSearch(searchTerm);
   const navigation = useNavigation<NativeStackNavigationProp<AppStackParamList, 'WordList'>>();
@@ -56,10 +56,10 @@ export function WordListScreen() {
   };
 
   const renderWord = ({ item }: ListRenderItemInfo<string>) => (
-    <WordCard
+      <WordCard
       term={item}
-      isFavorite={isFavorite(item)}
-      onToggleFavorite={() => toggle(item, isFavorite(item))}
+        isFavorite={isFavorite(item)}
+        onToggleFavorite={() => toggleFavorite(item, isFavorite(item))}
       onViewDetails={() => handleViewDetails(item)}
     />
   );
