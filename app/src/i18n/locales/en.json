@@ -38,5 +38,11 @@
   "favoriteAccessibilityRemove": "Remove from favorites",
   "favoritesLabel": "Favorites",
   "favoritesEmpty": "No favorites saved yet.",
-  "favoritesHint": "Add words from the catalog."
+  "favoritesHint": "Add words from the catalog.",
+  "playLabelIdle": "Play",
+  "playLabelPlaying": "Stop",
+  "meaningTitle": "Meaning",
+  "footerHint": "Details loaded via Free Dictionary API",
+  "prevButton": "Back",
+  "nextButton": "Next"
 }

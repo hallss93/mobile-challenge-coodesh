@@ -22,7 +22,7 @@ export function MeaningList({ meanings, styles }: MeaningListProps) {
   return (
     <>
       {meanings.map((meaning) => (
-        <View key={meaning.partOfSpeech} style={styles.section}>
+        <View key={`${meaning.partOfSpeech}-${meaning.definitions.length}-${meaning.definitions?.[0]?.definition ?? ''}`} style={styles.section}>
           <Text style={styles.sectionTitle}>{meaning.partOfSpeech}</Text>
           {meaning.definitions.map((definition, index) => (
             <View key={`${meaning.partOfSpeech}-${index}`}>

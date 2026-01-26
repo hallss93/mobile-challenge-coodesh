@@ -38,5 +38,11 @@
   "favoriteAccessibilityRemove": "Remover dos favoritos",
   "favoritesLabel": "Favoritos",
   "favoritesEmpty": "Nenhum favorito salvo ainda.",
-  "favoritesHint": "Adicione palavras do catálogo."
+  "favoritesHint": "Adicione palavras do catálogo.",
+  "playLabelIdle": "Ouvir",
+  "playLabelPlaying": "Parar audio",
+  "meaningTitle": "Significado",
+  "footerHint": "Detalhes carregados via Free Dictionary API",
+  "prevButton": "Voltar",
+  "nextButton": "Próximo"
 }

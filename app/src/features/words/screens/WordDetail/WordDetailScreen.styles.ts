@@ -150,5 +150,52 @@ export const createStyles = (palette: Palette) =>
       textAlign: 'center',
       marginTop: 24,
     },
+    detailCard: {
+      backgroundColor: palette.card,
+      borderRadius: 16,
+      padding: 20,
+      borderWidth: 1,
+      borderColor: palette.border,
+      marginBottom: 16,
+      shadowColor: '#000',
+      shadowOpacity: 0.08,
+      shadowOffset: { width: 0, height: 6 },
+      shadowRadius: 12,
+      elevation: 5,
+    },
+    audioWrapper: {
+      marginBottom: 20,
+    },
+    audioBar: {
+      height: 6,
+      backgroundColor: palette.border,
+      borderRadius: 3,
+      overflow: 'hidden',
+    },
+    audioProgress: {
+      height: 6,
+      width: '40%',
+      backgroundColor: palette.accent,
+    },
+    audioProgressActive: {
+      backgroundColor: palette.accent,
+    },
+    detailSection: {
+      backgroundColor: palette.card,
+      borderRadius: 16,
+      padding: 16,
+      marginBottom: 20,
+      borderWidth: 1,
+      borderColor: palette.border,
+    },
+    buttonRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      gap: 12,
+      marginTop: 16,
+    },
+    navButton: {
+      flex: 1,
+    },
   });
 

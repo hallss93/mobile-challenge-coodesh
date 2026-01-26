@@ -20,7 +20,7 @@ const createStyles = (palette: Palette) =>
       elevation: 2,
     },
     label: {
-      color: palette.textHigh,
+      color: '#ffffff',
       fontWeight: '700',
       fontSize: 14,
     },
