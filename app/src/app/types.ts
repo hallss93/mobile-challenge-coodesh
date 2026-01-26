@@ -1,5 +1,4 @@
 export type AppStackParamList = {
-  WordList: undefined;
+  Main: undefined;
   WordDetail: { word: string };
-  FavoriteWords: undefined;
 };

@@ -21,7 +21,6 @@ import { useInfiniteWordSearch } from '../../hooks/useInfiniteWordSearch';
 import { useTheme } from '../../../../theme/useTheme';
 import { AppStackParamList } from '../../../../app/types';
 import { createStyles } from './WordListScreen.styles';
-import { Button } from '../../../../shared/components/Button';
 
 const HISTORY_PREVIEW_LIMIT = 4;
 
@@ -169,11 +168,6 @@ export function WordListScreen() {
           O catálogo vem direto da coleção `words` no Firestore. Role a lista infinitamente e toque em “Detalhes”
           para buscar a definição oficial.
         </Text>
-        <Button
-          label="Favoritos"
-          onPress={() => navigation.navigate('FavoriteWords')}
-          style={{ alignSelf: 'flex-end', marginTop: 12 }}
-        />
       </View>
       <View style={styles.searchContainer}>
         <TextInput
