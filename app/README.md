@@ -1,6 +1,6 @@
 ## Sobre o app
 
-Este pacote Expo/React Native entrega a interface móvel do desafio: lista paginada de palavras, favoritos, histórico e carregamento das definições via Free Dictionary API. O catálogo de termos pode vir do Firestore (coleção `words`) ou do JSON local (`assets/words.json`) e o app mantém o histórico/favoritos em `AsyncStorage` para funcionar offline. A UI inclui busca, placeholders, chips de histórico e botões de ação para favoritos, além dos detalhes completos com phonetics e significados.
+Este pacote Expo/React Native entrega a interface móvel do desafio: lista paginada de palavras, favoritos, histórico e carregamento das definições via Free Dictionary API. O catálogo de termos pode vir do Firestore (coleção `words`) ou do JSON local (`assets/words.json`) e o app mantém o histórico/favoritos em `AsyncStorage` para funcionar offline. A UI inclui busca com placeholders, chips de histórico, cards de palavra, indicadores de favoritos e botões de ação para detalhes, além da tela de WordDetail com phonetics, significados e reprodução de áudio. O fluxo de autenticação com Supabase garante que favoritos e histórico fiquem associados ao usuário logado (Diferencial 4).
 
 ### Tecnologias principais
 
@@ -9,6 +9,13 @@ Este pacote Expo/React Native entrega a interface móvel do desafio: lista pagin
 - Axios para a Free Dictionary API
 - AsyncStorage para histórico/favoritos
 - Vitest e ESLint para testes/qualidade
+
+### Estrutura da solução
+
+- Contextos (`AuthProvider`, `FavoritesProvider` e `useWordHistory`) centralizam sessão, favoritos e histórico.
+- `WordRepository` abstrai leitura/escrita em AsyncStorage sincronizada com Supabase (`favorites` e `history` por `user_id`).
+- Tela `WordListScreen` combina top bar com avatar/menu, busca, cards, histórico recente, placeholders e scroll infinito.
+- Detalhes exibem `MeaningList`, botão “Ouvir”, controle de favoritos e acesso ao histórico gravado para o termo.
 
 ## Como rodar
 
