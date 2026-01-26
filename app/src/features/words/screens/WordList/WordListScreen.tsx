@@ -4,6 +4,7 @@ import {
   ListRenderItemInfo,
   Text,
   TextInput,
+  TouchableOpacity,
   View,
 } from 'react-native';
 import { useMemo, useState, type ReactNode } from 'react';
