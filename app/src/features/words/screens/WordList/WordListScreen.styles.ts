@@ -28,11 +28,6 @@ export const createStyles = (palette: Palette) =>
       color: palette.textHigh,
       marginBottom: 8,
     },
-    heroDescription: {
-      color: palette.textMedium,
-      fontSize: 16,
-      lineHeight: 22,
-    },
     list: {
       paddingTop: 16,
       paddingBottom: 40,
@@ -53,33 +48,9 @@ export const createStyles = (palette: Palette) =>
       borderWidth: 1,
       borderColor: palette.border,
     },
-    subtitle: {
-      color: palette.textMedium,
-      fontSize: 15,
-      marginBottom: 16,
-    },
     statsRow: {
       flexDirection: 'row',
       gap: 12,
-    },
-    statCard: {
-      flex: 1,
-      backgroundColor: palette.cardHighlight,
-      borderRadius: 16,
-      padding: 16,
-      borderWidth: 1,
-      borderColor: palette.border,
-    },
-    statLabel: {
-      color: palette.textMuted,
-      fontSize: 12,
-      textTransform: 'uppercase',
-    },
-    statValue: {
-      color: palette.textHigh,
-      fontSize: 24,
-      fontWeight: '700',
-      marginTop: 4,
     },
     history: {
       marginTop: 16,
@@ -93,20 +64,6 @@ export const createStyles = (palette: Palette) =>
       flexDirection: 'row',
       flexWrap: 'wrap',
       gap: 8,
-    },
-    historyChip: {
-      backgroundColor: palette.card,
-      borderColor: palette.border,
-      borderWidth: 1,
-      borderRadius: 999,
-      paddingVertical: 6,
-      paddingHorizontal: 12,
-      marginRight: 6,
-      marginBottom: 6,
-    },
-    historyChipLabel: {
-      color: palette.textMedium,
-      fontSize: 12,
     },
     emptyState: {
       alignItems: 'center',
