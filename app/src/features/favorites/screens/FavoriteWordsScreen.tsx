@@ -1,5 +1,5 @@
-import { FlatList, Text, View } from 'react-native';
-import { useMemo } from 'react';
+import { Animated, FlatList, Text, View } from 'react-native';
+import { useMemo, useRef } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTheme } from '../../../theme/useTheme';
@@ -39,13 +39,35 @@ export function FavoriteWordsScreen() {
     navigation.navigate('WordDetail', { word: term });
   };
 
+  const opacityRefs = useRef<Record<string, Animated.Value>>({});
+  const getOpacity = (term: string) => {
+    if (!opacityRefs.current[term]) {
+      opacityRefs.current[term] = new Animated.Value(1);
+    }
+    return opacityRefs.current[term];
+  };
+
+  const animateRemoval = (term: string) => {
+    Animated.timing(getOpacity(term), {
+      toValue: 0,
+      duration: 800,
+      useNativeDriver: true,
+    }).start(() => {
+      const currentlyFavorite = isFavorite(term);
+      toggleFavorite(term, currentlyFavorite);
+      getOpacity(term).setValue(1);
+    });
+  };
+
   const renderFavorite = ({ item }: { item: typeof favorites[number] }) => (
-    <WordCard
-      term={item.term}
-      isFavorite={isFavorite(item.term)}
-      onToggleFavorite={() => toggleFavorite(item.term, isFavorite(item.term))}
-      onViewDetails={() => handleViewDetails(item.term)}
-    />
+    <Animated.View style={{ opacity: getOpacity(item.term) }}>
+      <WordCard
+        term={item.term}
+        isFavorite={isFavorite(item.term)}
+        onToggleFavorite={() => animateRemoval(item.term)}
+        onViewDetails={() => handleViewDetails(item.term)}
+      />
+    </Animated.View>
   );
 
   return (
