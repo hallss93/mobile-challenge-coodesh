@@ -92,7 +92,10 @@ export function WordDetailScreen() {
               {isFavorite(wordDetail?.word ?? route.params.word) ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
             </Text>
           </TouchableOpacity>
-          <Button label={speaking ? 'Parar áudio' : 'Ouvir'} onPress={speakWord} style={{ marginTop: 12 }} />
+          <TouchableOpacity style={styles.playButton} onPress={speakWord}>
+            <Text style={[styles.playIcon, speaking && styles.playIconActive]}>{speaking ? '⏹' : '▶'}</Text>
+            <Text style={styles.playLabel}>{speaking ? 'Parar audio' : 'Ouvir'}</Text>
+          </TouchableOpacity>
           {speechError && <Text style={styles.favoriteLabel}>{speechError}</Text>}
         </View>
         {error ? (

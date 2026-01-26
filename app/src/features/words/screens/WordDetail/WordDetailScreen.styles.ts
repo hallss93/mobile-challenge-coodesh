@@ -61,6 +61,30 @@ export const createStyles = (palette: Palette) =>
     favoriteLabelActive: {
       color: palette.accent,
     },
+    playButton: {
+      marginTop: 12,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+      paddingVertical: 8,
+      paddingHorizontal: 16,
+      borderRadius: 999,
+      borderWidth: 1,
+      borderColor: palette.border,
+      backgroundColor: palette.card,
+    },
+    playIcon: {
+      fontSize: 18,
+      color: palette.textMuted,
+    },
+    playIconActive: {
+      color: palette.accent,
+    },
+    playLabel: {
+      fontSize: 14,
+      fontWeight: '600',
+      color: palette.textHigh,
+    },
     phonetic: {
       color: palette.accent,
       marginTop: 4,
