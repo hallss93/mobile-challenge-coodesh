@@ -16,12 +16,19 @@ Este pacote Expo/React Native entrega a interface móvel do desafio: lista pagin
 2. Copie `.env.example` para `.env` e configure as variáveis:
    - `DICTIONARY_BASE_URL` (mantido no padrão `https://api.dictionaryapi.dev/api/v2`)
    - `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_PROJECT_ID`, `FIREBASE_APP_ID`
+   - `FIREBASE_STORAGE_BUCKET`, `FIREBASE_MESSAGING_SENDER_ID` (opcional, somente se usar Storage/Cloud Messaging)
    - `FIREBASE_DAILY_WRITE_LIMIT` (sugestão: `15000`, para manter margem abaixo do limite Spark)
-   - (opcional) `FIREBASE_STORAGE_BUCKET`, `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_IMPORT_OFFSET`
+   - `SUPABASE_URL` e `SUPABASE_ANON_KEY` para autenticação (login/cadastro) com o Supabase
 3. Reinicie o bundler sempre que alterar `.env` porque `app.config.js` injeta essas chaves no Expo.
 4. Instale dependências: `npm install`
 5. Rodar o app: `npm start`, `npm run android` ou `npm run ios`
 6. Lints/testes: `npm run lint` / `npm run test`
+
+## Autenticação
+
+- O app usa Supabase para autenticação e só libera o acesso aos favoritos/histórico após o login.
+- As telas de login/cadastro exibem carregadores e mensagens de erro automáticas; ao cadastrar, o Supabase pode pedir confirmação por e-mail.
+- Use as variáveis `SUPABASE_URL` e `SUPABASE_ANON_KEY` para o `supabase-js` se conectar ao projeto. Sem elas o alerta “Supabase url ou chave anônima não configuradas” aparece no console.
 
 ## Catálogo de palavras
 

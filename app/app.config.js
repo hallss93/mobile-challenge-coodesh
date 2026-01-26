@@ -4,6 +4,8 @@ const appJson = require('./app.json');
 
 const envEntries = {
   DICTIONARY_BASE_URL: process.env.DICTIONARY_BASE_URL,
+  SUPABASE_URL: process.env.SUPABASE_URL,
+  SUPABASE_ANON_KEY: process.env.SUPABASE_ANON_KEY,
   FIREBASE_DAILY_WRITE_LIMIT: process.env.FIREBASE_DAILY_WRITE_LIMIT,
   FIREBASE_API_KEY: process.env.FIREBASE_API_KEY,
   FIREBASE_AUTH_DOMAIN: process.env.FIREBASE_AUTH_DOMAIN,

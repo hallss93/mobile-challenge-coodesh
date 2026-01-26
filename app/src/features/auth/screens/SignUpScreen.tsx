@@ -1,0 +1,124 @@
+import {
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { useMemo, useState } from 'react';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Button } from '../../../shared/components/Button';
+import { useAuth } from '../context/AuthContext';
+import { AppStackParamList } from '../../../app/types';
+import { useTheme } from '../../../theme/useTheme';
+
+const createStyles = (palette: ReturnType<typeof useTheme>['palette']) =>
+  StyleSheet.create({
+    screen: {
+      flex: 1,
+      backgroundColor: palette.background,
+      paddingHorizontal: 24,
+      justifyContent: 'center',
+    },
+    header: {
+      marginBottom: 32,
+    },
+    title: {
+      fontSize: 28,
+      fontWeight: '700',
+      color: palette.textHigh,
+      marginBottom: 8,
+    },
+    caption: {
+      color: palette.textMuted,
+      fontSize: 14,
+    },
+    input: {
+      borderWidth: 1,
+      borderColor: palette.border,
+      borderRadius: 12,
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+      color: palette.textHigh,
+      marginBottom: 16,
+      backgroundColor: palette.card,
+    },
+    helperRow: {
+      marginTop: 16,
+      flexDirection: 'row',
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    helperLabel: {
+      color: palette.textMuted,
+      marginRight: 6,
+    },
+    helperAction: {
+      color: palette.accent,
+      fontWeight: '600',
+    },
+    error: {
+      color: '#f87171',
+      marginBottom: 16,
+      textAlign: 'center',
+    },
+  });
+
+export function SignUpScreen() {
+  const { palette } = useTheme();
+  const styles = useMemo(() => createStyles(palette), [palette]);
+  const navigation = useNavigation<NativeStackNavigationProp<AppStackParamList, 'SignUp'>>();
+  const { signUp } = useAuth();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleRegister = async () => {
+    setError(null);
+    setLoading(true);
+    try {
+      await signUp({ email, password });
+      navigation.goBack();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Não foi possível criar a conta.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <View style={styles.screen}>
+      <View style={styles.header}>
+        <Text style={styles.title}>Criar conta</Text>
+        <Text style={styles.caption}>Informe um e-mail e senha para ativar o acesso.</Text>
+      </View>
+      <TextInput
+        placeholder="E-mail"
+        placeholderTextColor={palette.textMuted}
+        style={styles.input}
+        keyboardType="email-address"
+        autoCapitalize="none"
+        value={email}
+        onChangeText={setEmail}
+      />
+      <TextInput
+        placeholder="Senha"
+        placeholderTextColor={palette.textMuted}
+        style={styles.input}
+        secureTextEntry
+        value={password}
+        onChangeText={setPassword}
+      />
+      {error && <Text style={styles.error}>{error}</Text>}
+      <Button label={loading ? 'Criando...' : 'Criar conta'} onPress={handleRegister} disabled={loading || !email || !password} />
+      <View style={styles.helperRow}>
+        <Text style={styles.helperLabel}>Já possui login?</Text>
+        <TouchableOpacity onPress={() => navigation.goBack()}>
+          <Text style={styles.helperAction}>Entrar</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+}
