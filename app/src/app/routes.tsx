@@ -1,5 +1,5 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { WordDetailScreen } from '../features/words/screens/WordDetailScreen';
+import { WordDetailScreen } from '../features/words/screens/WordDetail/WordDetailScreen';
 import { WordListScreen } from '../features/words';
 import { AppStackParamList } from './types';
 

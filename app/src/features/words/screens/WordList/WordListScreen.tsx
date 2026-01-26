@@ -1,0 +1,141 @@
+import {
+  ActivityIndicator,
+  FlatList,
+  ListRenderItemInfo,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+import { useMemo, useState } from 'react';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { WordCard } from '../../components/WordCard';
+import { InfoCard } from '../../components/InfoCard';
+import { HistoryChips } from '../../components/HistoryChips';
+import { PlaceholderCard } from '../../components/PlaceholderCard';
+import { useFavorites } from '../../hooks/useFavorites';
+import { useWordCatalog } from '../../hooks/useWordCatalog';
+import { useWordHistory } from '../../hooks/useWordHistory';
+import { useTheme } from '../../../theme/useTheme';
+import { AppStackParamList } from '../../../app/types';
+import { createStyles } from './WordListScreen.styles';
+
+const HISTORY_PREVIEW_LIMIT = 4;
+
+export function WordListScreen() {
+  const { palette } = useTheme();
+  const styles = useMemo(() => createStyles(palette), [palette]);
+  const [searchTerm, setSearchTerm] = useState('');
+  const { entries, hasMore, loadMore, loading, loadingMore } = useWordCatalog();
+  const { favorites, isFavorite, toggle } = useFavorites();
+  const { history, record } = useWordHistory();
+  const navigation = useNavigation<NativeStackNavigationProp<AppStackParamList, 'WordList'>>();
+
+  const recentHistory = history.slice(0, HISTORY_PREVIEW_LIMIT);
+  const filteredEntries = useMemo(() => {
+    if (!searchTerm.trim()) return entries;
+    const normalized = searchTerm.trim().toLowerCase();
+    return entries.filter((term) => term.toLowerCase().includes(normalized));
+  }, [entries, searchTerm]);
+
+  const handleViewDetails = (term: string) => {
+    record(term);
+    navigation.navigate('WordDetail', { word: term });
+  };
+
+  const renderWord = ({ item }: ListRenderItemInfo<string>) => (
+    <WordCard
+      term={item}
+      isFavorite={isFavorite(item)}
+      onToggleFavorite={() => toggle(item, isFavorite(item))}
+      onViewDetails={() => handleViewDetails(item)}
+    />
+  );
+
+  const renderHistorySection = () => {
+    if (loading) {
+      return (
+        <View style={styles.history}>
+          <View style={styles.placeholderHistoryChip} />
+          <View style={[styles.placeholderHistoryChip, styles.placeholderHistoryChipShort]} />
+        </View>
+      );
+    }
+    if (recentHistory.length === 0) return null;
+    return (
+      <View style={styles.history}>
+        <Text style={styles.historyTitle}>Histórico recente</Text>
+        <HistoryChips items={recentHistory.map((entry) => entry.term)} />
+      </View>
+    );
+  };
+
+  return (
+    <View style={styles.screen}>
+      <View style={styles.backgroundGlow} />
+      <View style={styles.hero}>
+        <Text style={styles.title}>Explorar palavras</Text>
+        <Text style={styles.heroDescription}>
+          O catálogo vem direto da coleção `words` no Firestore. Role a lista infinitamente e toque em “Detalhes”
+          para buscar a definição oficial.
+        </Text>
+      </View>
+      <View style={styles.searchContainer}>
+        <TextInput
+          value={searchTerm}
+          onChangeText={setSearchTerm}
+          placeholder="Pesquisar palavra"
+          placeholderTextColor={palette.textMuted}
+          style={styles.searchInput}
+        />
+      </View>
+      <View style={styles.listHeader}>
+        <Text style={styles.subtitle}>
+          Selecione palavras que também podem virar favoritos ou pesquisas rápidas.
+        </Text>
+        {loading ? (
+          <View style={styles.statsRow}>
+            <View style={styles.placeholderStat} />
+            <View style={styles.placeholderStat} />
+          </View>
+        ) : (
+          <View style={styles.statsRow}>
+            <InfoCard label="Favoritos salvos" value={favorites.length} />
+            <InfoCard label="Histórico" value={history.length} />
+          </View>
+        )}
+        {renderHistorySection()}
+      </View>
+      {loading ? (
+        <View style={styles.placeholderContainer}>
+          {Array.from({ length: 5 }).map((_, index) => (
+            <PlaceholderCard key={`placeholder-${index}`} />
+          ))}
+        </View>
+      ) : (
+        <FlatList
+          data={filteredEntries}
+          keyExtractor={(item, index) => `${item}-${index}`}
+          renderItem={renderWord}
+          contentContainerStyle={styles.list}
+          ListFooterComponent={
+            loadingMore ? (
+              <View style={styles.footer}>
+                <ActivityIndicator color={palette.accent} />
+                <Text style={styles.footerText}>Carregando mais termos...</Text>
+              </View>
+            ) : hasMore ? (
+              <View style={styles.footer}>
+                <Text style={styles.footerText}>Carregando mais termos...</Text>
+              </View>
+            ) : null
+          }
+          onEndReached={() => {
+            if (hasMore) loadMore();
+          }}
+          onEndReachedThreshold={0.4}
+        />
+      )}
+    </View>
+  );
+}
