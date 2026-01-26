@@ -1,13 +1,14 @@
-import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { useEffect, useMemo, useState } from 'react';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTheme } from '../../../../theme/useTheme';
 import { AppStackParamList } from '../../../../app/types';
 import { getWord } from '../../services/dictionaryService';
-import { Definition, Word } from '../../../types';
+import { Word } from '../../../types';
 import { createStyles } from './WordDetailScreen.styles';
 import { Toolbar } from '../../components/Toolbar';
+import { MeaningList } from '../../components/MeaningList';
 
 export function WordDetailScreen() {
   const { palette } = useTheme();
@@ -30,30 +31,6 @@ export function WordDetailScreen() {
       })
       .finally(() => setLoading(false));
   }, [route.params.word]);
-
-  const renderDefinitions = (definitions: Definition[]) =>
-    definitions.map((definition, index) => (
-      <View key={`${definition.definition}-${index}`}>
-        <Text style={styles.definition}>
-          {index + 1}. {definition.definition}
-        </Text>
-        {definition.example && <Text style={styles.example}>“{definition.example}”</Text>}
-        {definition.synonyms && definition.synonyms.length > 0 && (
-          <Text style={styles.helper}>Sinônimos: {definition.synonyms.join(', ')}</Text>
-        )}
-        {definition.antonyms && definition.antonyms.length > 0 && (
-          <Text style={styles.helper}>Antônimos: {definition.antonyms.join(', ')}</Text>
-        )}
-      </View>
-    ));
-
-  const renderMeanings = () =>
-    wordDetail?.meanings.map((meaning) => (
-      <View key={meaning.partOfSpeech} style={styles.section}>
-        <Text style={styles.sectionTitle}>{meaning.partOfSpeech}</Text>
-        {renderDefinitions(meaning.definitions)}
-      </View>
-    ));
 
   if (loading) {
     return (
@@ -78,7 +55,7 @@ export function WordDetailScreen() {
           <Text style={styles.error}>{error}</Text>
         ) : (
           <>
-            {wordDetail && renderMeanings()}
+            {wordDetail && <MeaningList meanings={wordDetail.meanings} styles={styles} />}
             <View style={styles.footer}>
               <Text style={styles.footerText}>Detalhes carregados via Free Dictionary API</Text>
             </View>

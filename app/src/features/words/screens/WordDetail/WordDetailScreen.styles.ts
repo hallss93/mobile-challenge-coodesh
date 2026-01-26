@@ -97,3 +97,5 @@ export const createStyles = (palette: Palette) =>
       marginTop: 24,
     },
   });
+
+export type WordDetailStyles = ReturnType<typeof createStyles>;
