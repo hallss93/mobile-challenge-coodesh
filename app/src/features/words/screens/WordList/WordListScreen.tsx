@@ -16,8 +16,8 @@ import { PlaceholderCard } from '../../components/PlaceholderCard';
 import { useFavorites } from '../../hooks/useFavorites';
 import { useWordCatalog } from '../../hooks/useWordCatalog';
 import { useWordHistory } from '../../hooks/useWordHistory';
-import { useTheme } from '../../../theme/useTheme';
-import { AppStackParamList } from '../../../app/types';
+import { useTheme } from '../../../../theme/useTheme';
+import { AppStackParamList } from '../../../../app/types';
 import { createStyles } from './WordListScreen.styles';
 
 const HISTORY_PREVIEW_LIMIT = 4;

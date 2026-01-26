@@ -2,9 +2,9 @@ import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'rea
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { useEffect, useMemo, useState } from 'react';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useTheme } from '../../../theme/useTheme';
-import { AppStackParamList } from '../../../app/types';
-import { getWord } from '../services/dictionaryService';
+import { useTheme } from '../../../../theme/useTheme';
+import { AppStackParamList } from '../../../../app/types';
+import { getWord } from '../../services/dictionaryService';
 import { Definition, Word } from '../../../types';
 import { createStyles } from './WordDetailScreen.styles';
 import { Toolbar } from '../../components/Toolbar';
