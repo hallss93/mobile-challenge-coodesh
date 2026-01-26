@@ -22,7 +22,7 @@ import { useTheme } from '../../../../theme/useTheme';
 import { AppStackParamList } from '../../../../app/types';
 import { createStyles } from './WordListScreen.styles';
 import { useAuth } from '../../../auth/context/AuthContext';
-import { Button } from '../../../shared/components/Button';
+import { Button } from '../../../../shared/components/Button';
 
 const HISTORY_PREVIEW_LIMIT = 4;
 
