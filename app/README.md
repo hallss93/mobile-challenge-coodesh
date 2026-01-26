@@ -32,6 +32,23 @@ Este pacote Expo/React Native entrega a interface móvel do desafio: lista pagin
 5. Rodar o app: `npm start`, `npm run android` ou `npm run ios`
 6. Lints/testes: `npm run lint` / `npm run test`
 
+## Como gerar um build
+
+1. Instale e configure o EAS CLI:
+   ```bash
+   npm install -g eas-cli
+   eas login
+   eas build:configure
+   ```
+   O comando `build:configure` cria o `eas.json` e solicita as credenciais (keystore Android).
+2. Rode o build de produção:
+   ```bash
+   eas build -p android --profile production --type apk
+   ```
+3. Quando terminar, baixe o APK pela URL fornecida no terminal ou no <https://expo.dev/accounts>.
+4. Instale o arquivo em outro aparelho com `adb install nome.apk` ou copie o APK para o dispositivo.
+5. Para builds no iOS você precisaria de uma conta Apple e certificados, mas o fluxo é semelhante usando `eas build -p ios`.
+
 ## Autenticação
 
 - O app usa Supabase para autenticação e só libera o acesso aos favoritos/histórico após o login.
