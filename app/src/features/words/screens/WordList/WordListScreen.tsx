@@ -6,7 +6,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { WordCard } from '../../components/WordCard';
@@ -17,6 +17,7 @@ import { useFavorites } from '../../hooks/useFavorites';
 import { useWordCatalog } from '../../hooks/useWordCatalog';
 import { useWordHistory } from '../../hooks/useWordHistory';
 import { useWordSearch } from '../../hooks/useWordSearch';
+import { useInfiniteWordSearch } from '../../hooks/useInfiniteWordSearch';
 import { useTheme } from '../../../../theme/useTheme';
 import { AppStackParamList } from '../../../../app/types';
 import { createStyles } from './WordListScreen.styles';
@@ -43,6 +44,11 @@ export function WordListScreen() {
   const listLoadingMore = hasSearchTerm ? false : loadingMore;
   const listHasMore = hasSearchTerm ? false : hasMore;
   const renderedEntries = hasSearchTerm ? searchOptions : entries;
+  const { ref: loadMoreSentinelRef } = useInfiniteWordSearch({
+    hasMore: !hasSearchTerm && hasMore,
+    isLoading: listLoadingMore,
+    onLoadMore: loadMore,
+  });
 
   const handleViewDetails = (term: string) => {
     record(term);
@@ -111,31 +117,47 @@ export function WordListScreen() {
   };
 
   const listFooterComponent = useMemo(() => {
+    let footerContent: ReactNode = null;
+
     if (hasSearchTerm) {
-      return searchLoading ? (
-        <View style={styles.footer}>
-          <ActivityIndicator color={palette.accent} />
-          <Text style={styles.footerText}>Buscando palavras...</Text>
-        </View>
-      ) : null;
-    }
-    if (listLoadingMore) {
-      return (
-        <View style={styles.footer}>
+      if (searchLoading) {
+        footerContent = (
+          <>
+            <ActivityIndicator color={palette.accent} />
+            <Text style={styles.footerText}>Buscando palavras...</Text>
+          </>
+        );
+      }
+    } else if (listLoadingMore) {
+      footerContent = (
+        <>
           <ActivityIndicator color={palette.accent} />
           <Text style={styles.footerText}>Carregando mais termos...</Text>
-        </View>
+        </>
       );
+    } else if (listHasMore) {
+      footerContent = <Text style={styles.footerText}>Carregando mais termos...</Text>;
     }
-    if (listHasMore) {
-      return (
-        <View style={styles.footer}>
-          <Text style={styles.footerText}>Carregando mais termos...</Text>
-        </View>
-      );
+
+    if (!footerContent) {
+      return null;
     }
-    return null;
-  }, [hasSearchTerm, listHasMore, listLoadingMore, palette.accent, searchLoading, styles]);
+
+    return (
+      <View ref={loadMoreSentinelRef as any} style={styles.footer}>
+        {footerContent}
+      </View>
+    );
+  }, [
+    hasSearchTerm,
+    listHasMore,
+    listLoadingMore,
+    palette.accent,
+    searchLoading,
+    styles.footer,
+    styles.footerText,
+    loadMoreSentinelRef,
+  ]);
 
   return (
     <View style={styles.screen}>
