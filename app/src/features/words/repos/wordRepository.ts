@@ -70,10 +70,7 @@ export async function markWordAsViewed(term: string): Promise<HistoryEntry[]> {
     term,
     viewedAt: new Date().toISOString(),
   };
-  const next = [nextEntry, ...entries.filter((entry) => entry.wordId !== term)].slice(
-    0,
-    HISTORY_LIMIT,
-  );
+  const next = [nextEntry, ...entries].slice(0, HISTORY_LIMIT);
   await persistHistory(next);
   return next;
 }
