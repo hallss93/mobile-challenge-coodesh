@@ -1,5 +1,5 @@
 import { View, Text } from 'react-native';
-import { useTheme } from '../../theme/useTheme';
+import { useTheme } from '../../../theme/useTheme';
 
 export function HistoryChips({ items }: { items: string[] }) {
   const { palette } = useTheme();
