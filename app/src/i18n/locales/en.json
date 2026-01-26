@@ -35,5 +35,8 @@
   "detailsLabel": "Details",
   "noResultsFor": "No results found for \"{{term}}\".",
   "favoriteAccessibilityAdd": "Favorite word",
-  "favoriteAccessibilityRemove": "Remove from favorites"
+  "favoriteAccessibilityRemove": "Remove from favorites",
+  "favoritesLabel": "Favorites",
+  "favoritesEmpty": "No favorites saved yet.",
+  "favoritesHint": "Add words from the catalog."
 }

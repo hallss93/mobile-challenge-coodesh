@@ -9,6 +9,7 @@ import { WordCard } from '../../words/components/WordCard';
 import { useFavorites } from '../context/FavoritesContext';
 import { FavoriteEntry } from '../../words/repos/wordRepository';
 import { Palette } from '../../../theme/palette';
+import { useTranslation } from 'react-i18next';
 
 const createStyles = (palette: Palette) =>
   StyleSheet.create({
@@ -37,6 +38,7 @@ export function FavoriteWordsScreen() {
   const styles = useMemo(() => createStyles(palette), [palette]);
   const navigation = useNavigation<NativeStackNavigationProp<AppStackParamList, 'WordDetail'>>();
   const { favorites, isFavorite, toggleFavorite } = useFavorites();
+  const { t } = useTranslation();
 
   const handleViewDetails = (term: string) => {
     navigation.navigate('WordDetail', { word: term });
@@ -75,11 +77,11 @@ export function FavoriteWordsScreen() {
 
   return (
     <View style={styles.screen}>
-      <Toolbar title="Favoritos" onBack={() => navigation.goBack()} />
+      <Toolbar title={t('favoritesLabel')} onBack={() => navigation.goBack()} />
       {favorites.length === 0 ? (
         <View style={styles.emptyState}>
-          <Text style={styles.emptyText}>Nenhum favorito salvo ainda.</Text>
-          <Text style={styles.emptyText}>Adicione palavras do catálogo.</Text>
+          <Text style={styles.emptyText}>{t('favoritesEmpty')}</Text>
+          <Text style={styles.emptyText}>{t('favoritesHint')}</Text>
         </View>
       ) : (
         <FlatList
