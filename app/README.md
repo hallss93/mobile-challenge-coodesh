@@ -40,7 +40,7 @@ Este pacote Expo/React Native entrega a interface móvel do desafio: lista pagin
 ## Considerações
 
 - Os favoritos e o histórico são gerenciados por um contexto React (`FavoritesProvider` + `useFavorites`) e persistem em `AsyncStorage`, permitindo adicionar/remover termos tanto na lista quanto na tela de detalhes.
-- A tela `FavoriteWordsScreen` exibe a lista persistida com cards e mantém o fluxo de navegação em um stack dedicado.
+- A tela `FavoriteWordsScreen` exibe a lista persistida com cards, animação na remoção e navega para os detalhes e o `HistoryScreen` lista todas as visitas, incluindo o botão “Limpar histórico”.
 - As definições seguem vindo da `Free Dictionary API` com cache em `core/cache/localCache.ts` e o `MeaningList` reutilizável organiza interpretações, exemplos e sinônimos.
-- Há um botão “Favoritos” no `WordListScreen` e um botão no header de detalhes para disparar o toggle, mantendo o stack sincronizado via contexto.
-- O layout usa cartões elevados, chips e cores contrastantes para destacar o termo atual; o buscador acima da lista age como filtro rápido e mostra placeholders ou erro de busca quando necessário.
+- A interface usa um tab bar inferior fixo (Home, Favoritos, Histórico) para navegar entre áreas, além de botões transparentes para favoritar, ouvir e acessar detalhes.
+- Há um botão “Ouvir” na tela de detalhes que usa `expo-speech`, mostrando estado de reprodução/erro, e um ícone de coração ao lado do título para marcar favoritos rapidamente.
