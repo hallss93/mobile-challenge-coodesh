@@ -3,6 +3,18 @@ import React from 'react';
 import { vi } from 'vitest';
 import { FavoritesProvider, useFavorites } from '../FavoritesContext';
 
+const mockUserId = 'user-123';
+
+vi.mock('../../../auth/context/AuthContext', () => ({
+  useAuth: () => ({
+    user: { id: mockUserId, email: 'test@coodesh.app', user_metadata: { full_name: 'Test User' } },
+    loading: false,
+    signIn: vi.fn(),
+    signUp: vi.fn(),
+    signOut: vi.fn(),
+  }),
+}));
+
 vi.mock('../../words/repos/wordRepository', () => ({
   getFavorites: vi.fn(async () => []),
   addFavorite: vi.fn(async (term) => [

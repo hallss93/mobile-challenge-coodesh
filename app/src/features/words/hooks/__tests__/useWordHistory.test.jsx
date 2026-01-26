@@ -1,8 +1,19 @@
 import { fireEvent, render, waitFor } from '@testing-library/react';
 import React from 'react';
 import { vi } from 'vitest';
-import { FavoritesProvider } from '../../../favorites/context/FavoritesContext';
 import { useWordHistory } from '../useWordHistory';
+
+const mockUserId = 'user-123';
+
+vi.mock('../../../auth/context/AuthContext', () => ({
+  useAuth: () => ({
+    user: { id: mockUserId, email: 'history@coodesh.app', user_metadata: {} },
+    loading: false,
+    signIn: vi.fn(),
+    signUp: vi.fn(),
+    signOut: vi.fn(),
+  }),
+}));
 
 vi.mock('../../repos/wordRepository', () => ({
   getHistory: vi.fn(async () => []),
@@ -10,9 +21,6 @@ vi.mock('../../repos/wordRepository', () => ({
     { wordId: term, term, viewedAt: new Date().toISOString() },
   ]),
   clearHistory: vi.fn(async () => {}),
-  getFavorites: vi.fn(async () => []),
-  addFavorite: vi.fn(async () => []),
-  removeFavorite: vi.fn(async () => []),
 }));
 
 function HistoryTester() {
@@ -28,11 +36,7 @@ function HistoryTester() {
 
 describe('useWordHistory', () => {
   it('records and resets history entries', async () => {
-    const { getByTestId } = render(
-      <FavoritesProvider>
-        <HistoryTester />
-      </FavoritesProvider>,
-    );
+    const { getByTestId } = render(<HistoryTester />);
 
     await waitFor(() => expect(getByTestId('count').textContent).toBe('0'));
     fireEvent.click(getByTestId('record'));

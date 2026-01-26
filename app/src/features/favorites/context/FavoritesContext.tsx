@@ -1,4 +1,5 @@
 import React, { ReactNode, createContext, useCallback, useContext, useMemo, useState, useEffect } from 'react';
+import { useAuth } from '../../auth/context/AuthContext';
 import {
   addFavorite,
   FavoriteEntry,
@@ -16,15 +17,36 @@ const FavoritesContext = createContext<FavoritesContextValue | undefined>(undefi
 
 export function FavoritesProvider({ children }: { children: ReactNode }) {
   const [favorites, setFavorites] = useState<FavoriteEntry[]>([]);
+  const { user } = useAuth();
+  const userId = user?.id;
 
   useEffect(() => {
-    getFavorites().then(setFavorites);
-  }, []);
+    let isActive = true;
+
+    async function loadFavorites() {
+      if (!userId) {
+        setFavorites([]);
+        return;
+      }
+
+      const next = await getFavorites(userId);
+      if (isActive) {
+        setFavorites(next);
+      }
+    }
+
+    loadFavorites();
+
+    return () => {
+      isActive = false;
+    };
+  }, [userId]);
 
   const toggleFavorite = useCallback(async (term: string, isFavorite: boolean) => {
-    const next = isFavorite ? await removeFavorite(term) : await addFavorite(term);
+    if (!userId) return;
+    const next = isFavorite ? await removeFavorite(term, userId) : await addFavorite(term, userId);
     setFavorites(next);
-  }, []);
+  }, [userId]);
 
   const isFavorite = useCallback(
     (term: string) => favorites.some((entry) => entry.wordId === term),

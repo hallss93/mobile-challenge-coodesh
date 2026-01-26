@@ -9,6 +9,7 @@ import React, {
 } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from '../../../core/supabase/client';
+import { asyncStorageAdapter } from '../../../core/storage/asyncStorageAdapter';
 
 type Credentials = {
   email: string;
@@ -25,6 +26,7 @@ type AuthContextValue = {
 };
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+const AUTH_USER_KEY = '@coodesh:auth_user';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -34,16 +36,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let isMounted = true;
 
     const resolveSession = async () => {
+      const storedUser = await asyncStorageAdapter.get<User>(AUTH_USER_KEY);
+      if (isMounted && storedUser) {
+        setUser(storedUser);
+      }
+
       const { data } = await supabase.auth.getSession();
       if (!isMounted) return;
-      setUser(data?.session?.user ?? null);
+      const authenticatedUser = data?.session?.user ?? null;
+      setUser(authenticatedUser);
       setLoading(false);
+
+      if (authenticatedUser) {
+        await asyncStorageAdapter.set(AUTH_USER_KEY, authenticatedUser);
+      } else {
+        await asyncStorageAdapter.remove(AUTH_USER_KEY);
+      }
     };
 
     resolveSession();
 
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
+      const nextUser = session?.user ?? null;
+      setUser(nextUser);
+
+      if (nextUser) {
+        asyncStorageAdapter.set(AUTH_USER_KEY, nextUser);
+      } else {
+        asyncStorageAdapter.remove(AUTH_USER_KEY);
+      }
     });
 
     return () => {
@@ -78,6 +99,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     await supabase.auth.signOut();
+    await asyncStorageAdapter.remove(AUTH_USER_KEY);
   }, []);
 
   const value = useMemo(

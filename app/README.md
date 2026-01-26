@@ -30,6 +30,42 @@ Este pacote Expo/React Native entrega a interface móvel do desafio: lista pagin
 - As telas de login/cadastro exibem carregadores e mensagens de erro automáticas; ao cadastrar, o Supabase pode pedir confirmação por e-mail.
 - Use as variáveis `SUPABASE_URL` e `SUPABASE_ANON_KEY` para o `supabase-js` se conectar ao projeto. Sem elas o alerta “Supabase url ou chave anônima não configuradas” aparece no console.
 
+## Supabase schema
+
+Antes de rodar o app, crie as tabelas do Supabase manualmente (SQL Editor) com os comandos abaixo:
+
+```sql
+create table if not exists favorites (
+  user_id uuid not null references auth.users(id),
+  word_id text not null,
+  term text not null,
+  created_at timestamptz not null default now(),
+  primary key (user_id, word_id)
+);
+
+create table if not exists history (
+  user_id uuid not null references auth.users(id),
+  word_id text not null,
+  term text not null,
+  viewed_at timestamptz not null default now()
+);
+
+create index if not exists history_user_viewed_at_idx on history (user_id, viewed_at desc);
+```
+
+Se a função `public.run_sql` não existir, execute uma vez o bloco abaixo no mesmo SQL Editor:
+
+```sql
+CREATE OR REPLACE FUNCTION public.run_sql(sql text)
+RETURNS void
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  EXECUTE sql;
+END;
+$$;
+```
+
 ## Catálogo de palavras
 
 - O hook `useWordCatalog` consulta `collection('words')` ordenada por `term` em páginas de 24 termos. Como alternativa, o script de importação (`scripts/importFirebaseWords.mjs`) pode ler o `assets/words.json` e gravar no Firestore, ou a própria lista pode ser consumida localmente sem conexão.

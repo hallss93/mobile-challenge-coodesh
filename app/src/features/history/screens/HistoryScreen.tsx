@@ -84,7 +84,7 @@ export function HistoryScreen() {
       ) : (
         <FlatList
           data={history}
-          keyExtractor={(item) => item.wordId}
+          keyExtractor={(item, index) => `${item.wordId}-${item.viewedAt}-${index}`}
           renderItem={renderEntry}
           contentContainerStyle={styles.list}
           ListFooterComponent={() => (
