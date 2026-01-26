@@ -8,6 +8,19 @@ export const createStyles = (palette: Palette) =>
       backgroundColor: palette.background,
       padding: 20,
     },
+  topBar: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 0,
+    marginBottom: 8,
+  },
+  screenTitle: {
+    fontSize: 22,
+    fontWeight: '700',
+    color: palette.textHigh,
+  },
     backgroundGlow: {
       position: 'absolute',
       top: 0,
@@ -109,5 +122,40 @@ export const createStyles = (palette: Palette) =>
     placeholderHistoryChipShort: {
       width: 70,
       marginLeft: 8,
+    },
+    avatarWrapper: {
+      position: 'relative',
+    },
+    avatar: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      backgroundColor: palette.cardHighlight,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    avatarIcon: {
+      fontSize: 22,
+    },
+    avatarMenu: {
+      position: 'absolute',
+      top: 54,
+      right: 0,
+      width: 200,
+      padding: 12,
+      backgroundColor: palette.card,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: palette.border,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.12,
+      shadowRadius: 8,
+      elevation: 6,
+    },
+    menuLabel: {
+      fontSize: 14,
+      color: palette.textHigh,
+      marginBottom: 8,
     },
   });

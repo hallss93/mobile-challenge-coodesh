@@ -21,6 +21,8 @@ import { useInfiniteWordSearch } from '../../hooks/useInfiniteWordSearch';
 import { useTheme } from '../../../../theme/useTheme';
 import { AppStackParamList } from '../../../../app/types';
 import { createStyles } from './WordListScreen.styles';
+import { useAuth } from '../../../auth/context/AuthContext';
+import { Button } from '../../../shared/components/Button';
 
 const HISTORY_PREVIEW_LIMIT = 4;
 
@@ -63,6 +65,18 @@ export function WordListScreen() {
       onViewDetails={() => handleViewDetails(item)}
     />
   );
+
+  const { user, signOut } = useAuth();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const handleAvatarPress = () => {
+    setMenuOpen((current) => !current);
+  };
+
+  const handleSignOut = async () => {
+    setMenuOpen(false);
+    await signOut();
+  };
 
   const renderHistorySection = () => {
     if (loading) {
@@ -161,10 +175,21 @@ export function WordListScreen() {
 
   return (
     <View style={styles.screen}>
-      <View style={styles.backgroundGlow} />
-      <View style={styles.hero}>
-        <Text style={styles.title}>Explorar palavras</Text>
+      <View style={styles.topBar}>
+        <Text style={styles.screenTitle}>Explorar palavras</Text>
+        <View style={styles.avatarWrapper}>
+          <TouchableOpacity onPress={handleAvatarPress} style={styles.avatar}>
+            <Text style={styles.avatarIcon}>👤</Text>
+          </TouchableOpacity>
+          {menuOpen && user && (
+            <View style={styles.avatarMenu}>
+              <Text style={styles.menuLabel}>{user.email ?? 'Usuário'}</Text>
+              <Button label="Sair" onPress={handleSignOut} />
+            </View>
+          )}
+        </View>
       </View>
+      <View style={styles.backgroundGlow} />
       <View style={styles.searchContainer}>
         <TextInput
           value={searchTerm}
@@ -174,7 +199,7 @@ export function WordListScreen() {
           style={styles.searchInput}
         />
       </View>
-      <View style={styles.listHeader}>
+        <View style={styles.listHeader}>
         {loading ? (
           <View style={styles.statsRow}>
             <View style={styles.placeholderStat} />

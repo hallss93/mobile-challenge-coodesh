@@ -59,9 +59,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signUp = useCallback(async ({ email, password }: Credentials) => {
-    const response = await supabase.auth.signUp({ email, password });
-    console.log('Supabase signUp response', response);
-    const { error } = response;
+    const { error } = await supabase.auth.signUp({ email, password });
     if (error) {
       throw new Error(error.message);
     }
