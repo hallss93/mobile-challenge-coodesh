@@ -13,7 +13,7 @@ import { WordCard } from '../../components/WordCard';
 import { InfoCard } from '../../components/InfoCard';
 import { HistoryChips } from '../../components/HistoryChips';
 import { PlaceholderCard } from '../../components/PlaceholderCard';
-import { useFavorites } from '../../hooks/useFavorites';
+import { useFavorites } from '../../../favorites/context/FavoritesContext';
 import { useWordCatalog } from '../../hooks/useWordCatalog';
 import { useWordHistory } from '../../hooks/useWordHistory';
 import { useWordSearch } from '../../hooks/useWordSearch';
