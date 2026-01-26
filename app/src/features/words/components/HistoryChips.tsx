@@ -8,9 +8,9 @@ export function HistoryChips({ items }: { items: string[] }) {
   }
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-      {items.map((item) => (
+      {items.map((item, index) => (
         <View
-          key={item}
+          key={`${item}-${index}`}
           style={{
             backgroundColor: palette.card,
             borderColor: palette.border,
