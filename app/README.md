@@ -1,6 +1,6 @@
 ## Sobre o app
 
-Este pacote Expo/React Native entrega a interface móvel do desafio: lista paginada de palavras, favoritos, histórico e carregamento das definições via Free Dictionary API. O catálogo de termos é gerenciado no Firestore (coleção `words`) e o app consome esse backend enquanto mantém histórico/favoritos em `AsyncStorage`.
+Este pacote Expo/React Native entrega a interface móvel do desafio: lista paginada de palavras, favoritos, histórico e carregamento das definições via Free Dictionary API. O catálogo de termos pode vir do Firestore (coleção `words`) ou do JSON local (`assets/words.json`) e o app mantém o histórico/favoritos em `AsyncStorage` para funcionar offline. A UI inclui busca, placeholders, chips de histórico e botões de ação para favoritos, além dos detalhes completos com phonetics e significados.
 
 ### Tecnologias principais
 
@@ -23,11 +23,11 @@ Este pacote Expo/React Native entrega a interface móvel do desafio: lista pagin
 5. Rodar o app: `npm start`, `npm run android` ou `npm run ios`
 6. Lints/testes: `npm run lint` / `npm run test`
 
-## Catálogo Firestore
+## Catálogo de palavras
 
-- O hook `useWordCatalog` consulta `collection('words')` ordenada por `term` em páginas de 24 termos.
+- O hook `useWordCatalog` consulta `collection('words')` ordenada por `term` em páginas de 24 termos. Como alternativa, o script de importação (`scripts/importFirebaseWords.mjs`) pode ler o `assets/words.json` e gravar no Firestore, ou a própria lista pode ser consumida localmente sem conexão.
 - A coleção precisa permitir leitura pública (ex.: regra `allow read: if true; allow write: if false;`) ou ser acessível a partir de uma autenticação aplicada ao app.
-- Enquanto o Firestore carrega, o componente mostra loaders e evita duplicar chamadas.
+- Enquanto o Firestore carrega, o componente mostra loaders, placeholders e evita duplicar chamadas; a navegação usa o `useInfiniteWordSearch` com `IntersectionObserver` (web) e `onEndReached` como fallback.
 
 ## Importação inicial (carga de palavras)
 
@@ -39,8 +39,8 @@ Este pacote Expo/React Native entrega a interface móvel do desafio: lista pagin
 
 ## Considerações
 
-- Histórico e favoritos permanecem locais em `AsyncStorage` para garantir uso offline.
-- As definições continuam vindo da `Free Dictionary API`, com cache via `core/cache/localCache.ts`.
-- O script de importação é assíncrono e faz validações de limites e offsets para não exceder o plano gratuito do Firebase.
-- A interface usa cartões elevados, chips e um header escuro com textos claros, reforçando o visual moderno centrado na palavra em foco.
-- Há uma barra de busca logo abaixo do hero que filtra os termos já carregados, o que facilita encontrar palavras específicas antes mesmo de abrir os detalhes.
+- Os favoritos e o histórico são gerenciados por um contexto React (`FavoritesProvider` + `useFavorites`) e persistem em `AsyncStorage`, permitindo adicionar/remover termos tanto na lista quanto na tela de detalhes.
+- A tela `FavoriteWordsScreen` exibe a lista persistida com cards e mantém o fluxo de navegação em um stack dedicado.
+- As definições seguem vindo da `Free Dictionary API` com cache em `core/cache/localCache.ts` e o `MeaningList` reutilizável organiza interpretações, exemplos e sinônimos.
+- Há um botão “Favoritos” no `WordListScreen` e um botão no header de detalhes para disparar o toggle, mantendo o stack sincronizado via contexto.
+- O layout usa cartões elevados, chips e cores contrastantes para destacar o termo atual; o buscador acima da lista age como filtro rápido e mostra placeholders ou erro de busca quando necessário.
