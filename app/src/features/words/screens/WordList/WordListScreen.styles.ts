@@ -117,6 +117,12 @@ export const createStyles = (palette: Palette) =>
       marginTop: 12,
       fontSize: 14,
     },
+    statusMessageError: {
+      color: '#f87171',
+      fontSize: 14,
+      textAlign: 'center',
+      marginTop: 8,
+    },
     footer: {
       flexDirection: 'row',
       alignItems: 'center',

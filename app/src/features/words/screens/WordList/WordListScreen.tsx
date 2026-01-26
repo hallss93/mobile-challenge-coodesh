@@ -16,6 +16,7 @@ import { PlaceholderCard } from '../../components/PlaceholderCard';
 import { useFavorites } from '../../hooks/useFavorites';
 import { useWordCatalog } from '../../hooks/useWordCatalog';
 import { useWordHistory } from '../../hooks/useWordHistory';
+import { useWordSearch } from '../../hooks/useWordSearch';
 import { useTheme } from '../../../../theme/useTheme';
 import { AppStackParamList } from '../../../../app/types';
 import { createStyles } from './WordListScreen.styles';
@@ -29,14 +30,19 @@ export function WordListScreen() {
   const { entries, hasMore, loadMore, loading, loadingMore } = useWordCatalog();
   const { favorites, isFavorite, toggle } = useFavorites();
   const { history, record } = useWordHistory();
+  const { results: searchResults, loading: searchLoading, error: searchError } = useWordSearch(searchTerm);
   const navigation = useNavigation<NativeStackNavigationProp<AppStackParamList, 'WordList'>>();
 
   const recentHistory = history.slice(0, HISTORY_PREVIEW_LIMIT);
-  const filteredEntries = useMemo(() => {
-    if (!searchTerm.trim()) return entries;
-    const normalized = searchTerm.trim().toLowerCase();
-    return entries.filter((term) => term.toLowerCase().includes(normalized));
-  }, [entries, searchTerm]);
+  const searchOptions = useMemo(
+    () => searchResults.map((entry) => entry.word?.trim() || entry.id),
+    [searchResults],
+  );
+  const hasSearchTerm = Boolean(searchTerm.trim());
+  const listLoading = hasSearchTerm ? searchLoading : loading;
+  const listLoadingMore = hasSearchTerm ? false : loadingMore;
+  const listHasMore = hasSearchTerm ? false : hasMore;
+  const renderedEntries = hasSearchTerm ? searchOptions : entries;
 
   const handleViewDetails = (term: string) => {
     record(term);
@@ -69,6 +75,67 @@ export function WordListScreen() {
       </View>
     );
   };
+
+  const renderListEmpty = () => {
+    if (listLoading) {
+      return (
+        <View style={styles.emptyState}>
+          <ActivityIndicator size="large" color={palette.accent} />
+          <Text style={styles.emptyText}>
+            {hasSearchTerm ? 'Buscando palavras...' : 'Carregando palavras...'}
+          </Text>
+        </View>
+      );
+    }
+
+    if (hasSearchTerm) {
+      if (searchError) {
+        return (
+          <View style={styles.emptyState}>
+            <Text style={[styles.emptyText, styles.statusMessageError]}>{searchError}</Text>
+          </View>
+        );
+      }
+      return (
+        <View style={styles.emptyState}>
+          <Text style={styles.emptyText}>Nenhum resultado encontrado para "{searchTerm.trim()}".</Text>
+        </View>
+      );
+    }
+
+    return (
+      <View style={styles.emptyState}>
+        <Text style={styles.emptyText}>Nenhum termo disponível no momento.</Text>
+      </View>
+    );
+  };
+
+  const listFooterComponent = useMemo(() => {
+    if (hasSearchTerm) {
+      return searchLoading ? (
+        <View style={styles.footer}>
+          <ActivityIndicator color={palette.accent} />
+          <Text style={styles.footerText}>Buscando palavras...</Text>
+        </View>
+      ) : null;
+    }
+    if (listLoadingMore) {
+      return (
+        <View style={styles.footer}>
+          <ActivityIndicator color={palette.accent} />
+          <Text style={styles.footerText}>Carregando mais termos...</Text>
+        </View>
+      );
+    }
+    if (listHasMore) {
+      return (
+        <View style={styles.footer}>
+          <Text style={styles.footerText}>Carregando mais termos...</Text>
+        </View>
+      );
+    }
+    return null;
+  }, [hasSearchTerm, listHasMore, listLoadingMore, palette.accent, searchLoading, styles]);
 
   return (
     <View style={styles.screen}>
@@ -106,7 +173,7 @@ export function WordListScreen() {
         )}
         {renderHistorySection()}
       </View>
-      {loading ? (
+      {!hasSearchTerm && loading ? (
         <View style={styles.placeholderContainer}>
           {Array.from({ length: 5 }).map((_, index) => (
             <PlaceholderCard key={`placeholder-${index}`} />
@@ -114,24 +181,16 @@ export function WordListScreen() {
         </View>
       ) : (
         <FlatList
-          data={filteredEntries}
+          data={renderedEntries}
           keyExtractor={(item, index) => `${item}-${index}`}
           renderItem={renderWord}
           contentContainerStyle={styles.list}
-          ListFooterComponent={
-            loadingMore ? (
-              <View style={styles.footer}>
-                <ActivityIndicator color={palette.accent} />
-                <Text style={styles.footerText}>Carregando mais termos...</Text>
-              </View>
-            ) : hasMore ? (
-              <View style={styles.footer}>
-                <Text style={styles.footerText}>Carregando mais termos...</Text>
-              </View>
-            ) : null
-          }
+          ListFooterComponent={listFooterComponent}
+          ListEmptyComponent={renderListEmpty}
           onEndReached={() => {
-            if (hasMore) loadMore();
+            if (!hasSearchTerm && hasMore) {
+              loadMore();
+            }
           }}
           onEndReachedThreshold={0.4}
         />
