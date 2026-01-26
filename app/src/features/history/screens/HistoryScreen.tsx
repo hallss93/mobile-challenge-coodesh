@@ -7,6 +7,7 @@ import { AppStackParamList } from '../../../app/types';
 import { Toolbar } from '../../words/components/Toolbar';
 import { useWordHistory } from '../../words/hooks/useWordHistory';
 import { Button } from '../../../shared/components/Button';
+import { useTranslation } from 'react-i18next';
 
 import { Palette } from '../../../theme/palette';
 
@@ -64,6 +65,7 @@ function formatDate(date: string) {
 export function HistoryScreen() {
   const { palette } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
+  const { t } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<AppStackParamList, 'WordDetail'>>();
   const { history, reset } = useWordHistory();
 
@@ -76,7 +78,7 @@ export function HistoryScreen() {
 
   return (
     <View style={styles.screen}>
-      <Toolbar title="Histórico" onBack={() => navigation.goBack()} />
+      <Toolbar title={t('historyTitle')} onBack={() => navigation.goBack()} />
       {history.length === 0 ? (
         <View style={styles.emptyState}>
           <Text style={styles.emptyText}>Seu histórico aparecerá aqui assim que acessar algum termo.</Text>
@@ -89,7 +91,7 @@ export function HistoryScreen() {
           contentContainerStyle={styles.list}
           ListFooterComponent={() => (
             <View style={{ padding: 20 }}>
-              <Button label="Limpar histórico" onPress={reset} />
+              <Button label={t('clearHistory')} onPress={reset} />
             </View>
           )}
         />

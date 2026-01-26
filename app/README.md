@@ -16,6 +16,7 @@ Este pacote Expo/React Native entrega a interface móvel do desafio: lista pagin
 - `WordRepository` abstrai leitura/escrita em AsyncStorage sincronizada com Supabase (`favorites` e `history` por `user_id`).
 - Tela `WordListScreen` combina top bar com avatar/menu, busca, cards, histórico recente, placeholders e scroll infinito.
 - Detalhes exibem `MeaningList`, botão “Ouvir”, controle de favoritos e acesso ao histórico gravado para o termo.
+- O app utiliza `react-i18next` + `expo-localization` para suportar múltiplos idiomas (inglês e português) e facilitar a expansão para outros idiomas.
 
 ## Como rodar
 

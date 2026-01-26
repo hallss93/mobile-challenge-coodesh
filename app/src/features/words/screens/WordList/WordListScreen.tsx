@@ -25,6 +25,7 @@ import { AppStackParamList } from '../../../../app/types';
 import { createStyles } from './WordListScreen.styles';
 import { useAuth } from '../../../auth/context/AuthContext';
 import { Button } from '../../../../shared/components/Button';
+import { useTranslation } from 'react-i18next';
 const profileImage = require('../../../../../assets/profile.png');
 
 const HISTORY_PREVIEW_LIMIT = 4;
@@ -32,6 +33,7 @@ const HISTORY_PREVIEW_LIMIT = 4;
 export function WordListScreen() {
   const { palette, mode } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
+  const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState('');
   const { entries, hasMore, loadMore, loading, loadingMore } = useWordCatalog();
   const { favorites, isFavorite, toggleFavorite } = useFavorites();
@@ -103,7 +105,7 @@ export function WordListScreen() {
     if (recentHistory.length === 0) return null;
     return (
       <View style={styles.history}>
-        <Text style={styles.historyTitle}>Histórico recente</Text>
+        <Text style={styles.historyTitle}>{t('historyTitle')}</Text>
         <HistoryChips items={recentHistory.map((entry) => entry.term)} />
       </View>
     );
@@ -190,7 +192,7 @@ export function WordListScreen() {
     <View style={styles.screen}>
       <View style={styles.topBar}>
         <Text style={[styles.screenTitle, { color: mode === 'light' ? '#000000' : '#ffffff' }]}>
-          Explorar palavras
+          {t('homeTitle')}
         </Text>
         <View style={styles.avatarWrapper}>
           <TouchableOpacity onPress={handleAvatarPress} style={styles.avatar}>
@@ -200,21 +202,21 @@ export function WordListScreen() {
             <View style={styles.avatarMenu}>
               <Text style={styles.menuLabel}>{userName}</Text>
               <Text style={styles.menuEmail}>{user.email ?? 'Sem e-mail'}</Text>
-              <Button label="Sair" onPress={handleSignOut} labelStyle={{ color: '#ffffff' }} />
+              <Button label={t('logout')} onPress={handleSignOut} labelStyle={{ color: '#ffffff' }} />
             </View>
           )}
         </View>
       </View>
       <View style={styles.backgroundGlow} />
-      <View style={styles.searchContainer}>
-        <TextInput
-          value={searchTerm}
-          onChangeText={setSearchTerm}
-          placeholder="Pesquisar palavra"
-          placeholderTextColor={palette.textMuted}
-          style={styles.searchInput}
-        />
-      </View>
+        <View style={styles.searchContainer}>
+          <TextInput
+            value={searchTerm}
+            onChangeText={setSearchTerm}
+            placeholder={t('searchPlaceholder')}
+            placeholderTextColor={palette.textMuted}
+            style={styles.searchInput}
+          />
+        </View>
         <View style={styles.listHeader}>
         {loading ? (
           <View style={styles.statsRow}>

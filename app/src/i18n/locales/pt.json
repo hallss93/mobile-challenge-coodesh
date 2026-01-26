@@ -1,0 +1,10 @@
+{
+  "homeTitle": "Explorar palavras",
+  "historyTitle": "Histórico recente",
+  "searchPlaceholder": "Pesquisar palavra",
+  "loadingMore": "Carregando mais termos...",
+  "listenerError": "Algo deu errado",
+  "logout": "Sair",
+  "clearHistory": "Limpar histórico",
+  "favoritesSaved": "Favoritos salvos"
+}

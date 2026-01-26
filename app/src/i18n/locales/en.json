@@ -1,0 +1,10 @@
+{
+  "homeTitle": "Explore words",
+  "historyTitle": "Recent history",
+  "searchPlaceholder": "Search word",
+  "loadingMore": "Loading more terms...",
+  "listenerError": "Something went wrong",
+  "logout": "Sign out",
+  "clearHistory": "Clear history",
+  "favoritesSaved": "Favorites saved"
+}
