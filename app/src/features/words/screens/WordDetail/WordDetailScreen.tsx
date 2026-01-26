@@ -9,7 +9,7 @@ import { Word } from '../../../types';
 import { createStyles } from './WordDetailScreen.styles';
 import { Toolbar } from '../../components/Toolbar';
 import { MeaningList } from '../../components/MeaningList';
-import { useFavorites } from '../../../../favorites/context/FavoritesContext';
+import { useFavorites } from '../../../favorites/context/FavoritesContext';
 
 export function WordDetailScreen() {
   const { palette } = useTheme();
