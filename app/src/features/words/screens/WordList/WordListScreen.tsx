@@ -6,6 +6,7 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  Image,
 } from 'react-native';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useNavigation } from '@react-navigation/native';
@@ -24,11 +25,12 @@ import { AppStackParamList } from '../../../../app/types';
 import { createStyles } from './WordListScreen.styles';
 import { useAuth } from '../../../auth/context/AuthContext';
 import { Button } from '../../../../shared/components/Button';
+const profileImage = require('../../../../../assets/profile.png');
 
 const HISTORY_PREVIEW_LIMIT = 4;
 
 export function WordListScreen() {
-  const { palette } = useTheme();
+  const { palette, mode } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
   const [searchTerm, setSearchTerm] = useState('');
   const { entries, hasMore, loadMore, loading, loadingMore } = useWordCatalog();
@@ -177,10 +179,12 @@ export function WordListScreen() {
   return (
     <View style={styles.screen}>
       <View style={styles.topBar}>
-        <Text style={styles.screenTitle}>Explorar palavras</Text>
+        <Text style={[styles.screenTitle, { color: mode === 'light' ? '#000000' : '#ffffff' }]}>
+          Explorar palavras
+        </Text>
         <View style={styles.avatarWrapper}>
           <TouchableOpacity onPress={handleAvatarPress} style={styles.avatar}>
-            <Text style={styles.avatarIcon}>👤</Text>
+            <Image source={profileImage} style={styles.avatarImage} />
           </TouchableOpacity>
           {menuOpen && user && (
             <View style={styles.avatarMenu}>
