@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { Button } from '../../../shared/components/Button';
 import { useTheme } from '../../../theme/useTheme';
 import { Palette } from '../../../theme/palette';
+import { useTranslation } from 'react-i18next';
 
 type Props = Readonly<{
   term: string;
@@ -86,6 +87,7 @@ const createStyles = (palette: Palette) =>
 export function WordCard({ term, isFavorite, onToggleFavorite, onViewDetails }: Props) {
   const { palette } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
+  const { t } = useTranslation();
 
   return (
     <View style={styles.card}>
@@ -95,7 +97,7 @@ export function WordCard({ term, isFavorite, onToggleFavorite, onViewDetails }: 
           <TouchableOpacity
             style={styles.heart}
             onPress={onToggleFavorite}
-            accessibilityLabel={isFavorite ? 'Remover dos favoritos' : 'Favoritar termo'}
+            accessibilityLabel={isFavorite ? t('favoriteAccessibilityRemove') : t('favoriteAccessibilityAdd')}
           >
             <Text style={[styles.heartIcon, isFavorite && styles.heartIconActive]}>
               {isFavorite ? '❤️' : '🤍'}
@@ -103,12 +105,10 @@ export function WordCard({ term, isFavorite, onToggleFavorite, onViewDetails }: 
           </TouchableOpacity>
         </View>
       </View>
-      <Text style={styles.description}>
-        Explore o termo e acesse a definição oficial. Palavras marcadas como favoritas ficam guardadas localmente.
-      </Text>
+          <Text style={styles.description}>{t('wordDescription')}</Text>
       <View style={styles.actions}>
         <Button
-          label="Detalhes"
+          label={t('detailsLabel')}
           onPress={onViewDetails}
           style={styles.outlineButton}
           labelStyle={styles.outlineLabel}

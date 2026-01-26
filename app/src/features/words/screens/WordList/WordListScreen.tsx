@@ -116,9 +116,7 @@ export function WordListScreen() {
       return (
         <View style={styles.emptyState}>
           <ActivityIndicator size="large" color={palette.accent} />
-          <Text style={styles.emptyText}>
-            {hasSearchTerm ? 'Buscando palavras...' : 'Carregando palavras...'}
-          </Text>
+          <Text style={styles.emptyText}>{hasSearchTerm ? t('searchingState') : t('loadingState')}</Text>
         </View>
       );
     }
@@ -133,14 +131,14 @@ export function WordListScreen() {
       }
       return (
         <View style={styles.emptyState}>
-          <Text style={styles.emptyText}>Nenhum resultado encontrado para "{searchTerm.trim()}".</Text>
+          <Text style={styles.emptyText}>{t('noResultsFor', { term: searchTerm.trim() })}</Text>
         </View>
       );
     }
 
     return (
       <View style={styles.emptyState}>
-        <Text style={styles.emptyText}>Nenhum termo disponível no momento.</Text>
+        <Text style={styles.emptyText}>{t('emptyList')}</Text>
       </View>
     );
   };
@@ -153,7 +151,7 @@ export function WordListScreen() {
         footerContent = (
           <>
             <ActivityIndicator color={palette.accent} />
-            <Text style={styles.footerText}>Buscando palavras...</Text>
+            <Text style={styles.footerText}>{t('searchingState')}</Text>
           </>
         );
       }
@@ -161,11 +159,11 @@ export function WordListScreen() {
       footerContent = (
         <>
           <ActivityIndicator color={palette.accent} />
-          <Text style={styles.footerText}>Carregando mais termos...</Text>
+          <Text style={styles.footerText}>{t('loadingMore')}</Text>
         </>
       );
     } else if (listHasMore) {
-      footerContent = <Text style={styles.footerText}>Carregando mais termos...</Text>;
+      footerContent = <Text style={styles.footerText}>{t('loadingMore')}</Text>;
     }
 
     if (!footerContent) {
@@ -225,8 +223,8 @@ export function WordListScreen() {
           </View>
         ) : (
           <View style={styles.statsRow}>
-            <InfoCard label="Favoritos salvos" value={favorites.length} />
-            <InfoCard label="Histórico" value={history.length} />
+            <InfoCard label={t('favoritesSaved')} value={favorites.length} />
+            <InfoCard label={t('historyLabel')} value={history.length} />
           </View>
         )}
         {renderHistorySection()}

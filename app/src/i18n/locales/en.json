@@ -25,5 +25,15 @@
   "signupButtonLoading": "Creating...",
   "signupHelperLabel": "Already have an account?",
   "signupHelperAction": "Log in",
-  "signupErrorGeneric": "Unable to create the account."
+  "signupErrorGeneric": "Unable to create the account.",
+  "searchingState": "Searching words...",
+  "loadingState": "Loading words...",
+  "emptyList": "No terms available right now.",
+  "emptyHistory": "Your history will show here as soon as you access a term.",
+  "historyLabel": "History",
+  "wordDescription": "Explore the term and access the official definition. Favorited words stay saved locally.",
+  "detailsLabel": "Details",
+  "noResultsFor": "No results found for \"{{term}}\".",
+  "favoriteAccessibilityAdd": "Favorite word",
+  "favoriteAccessibilityRemove": "Remove from favorites"
 }
