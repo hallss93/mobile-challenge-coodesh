@@ -10,12 +10,14 @@ import { AppStackParamList } from './types';
 import { useAuth } from '../features/auth/context/AuthContext';
 import { LoginScreen } from '../features/auth/screens/LoginScreen';
 import { SignUpScreen } from '../features/auth/screens/SignUpScreen';
+import { useTranslation } from 'react-i18next';
 
 const Stack = createNativeStackNavigator<AppStackParamList>();
 const Tab = createBottomTabNavigator();
 
 function MainTabs() {
   const { palette } = useTheme();
+  const { t } = useTranslation();
 
   return (
     <Tab.Navigator
@@ -28,7 +30,7 @@ function MainTabs() {
         name="Home"
         component={WordListScreen}
         options={{
-          title: 'Home',
+          title: t('homeTitle'),
           tabBarIcon: () => <Text style={{ fontSize: 20 }}>🏠</Text>,
         }}
       />
@@ -36,7 +38,7 @@ function MainTabs() {
         name="Favorites"
         component={FavoriteWordsScreen}
         options={{
-          title: 'Favoritos',
+          title: t('favoritesLabel'),
           tabBarIcon: () => <Text style={{ fontSize: 20 }}>❤️</Text>,
         }}
       />
@@ -44,7 +46,7 @@ function MainTabs() {
         name="History"
         component={HistoryScreen}
         options={{
-          title: 'Histórico',
+          title: t('historyTitle'),
           tabBarIcon: () => <Text style={{ fontSize: 20 }}>📜</Text>,
         }}
       />
