@@ -71,6 +71,16 @@ export function WordListScreen() {
 
   const { user, signOut } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+  const userName = useMemo(() => {
+    const metadataName = user?.user_metadata?.full_name;
+    if (metadataName?.trim()) {
+      return metadataName.trim();
+    }
+    if (user?.email) {
+      return user.email.split('@')[0];
+    }
+    return 'Usuário';
+  }, [user]);
 
   const handleAvatarPress = () => {
     setMenuOpen((current) => !current);
@@ -188,8 +198,9 @@ export function WordListScreen() {
           </TouchableOpacity>
           {menuOpen && user && (
             <View style={styles.avatarMenu}>
-              <Text style={styles.menuLabel}>{user.email ?? 'Usuário'}</Text>
-              <Button label="Sair" onPress={handleSignOut} />
+              <Text style={styles.menuLabel}>{userName}</Text>
+              <Text style={styles.menuEmail}>{user.email ?? 'Sem e-mail'}</Text>
+              <Button label="Sair" onPress={handleSignOut} labelStyle={{ color: '#ffffff' }} />
             </View>
           )}
         </View>

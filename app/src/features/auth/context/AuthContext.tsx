@@ -13,6 +13,7 @@ import { supabase } from '../../../core/supabase/client';
 type Credentials = {
   email: string;
   password: string;
+  name?: string;
 };
 
 type AuthContextValue = {
@@ -58,8 +59,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const signUp = useCallback(async ({ email, password }: Credentials) => {
-    const { error } = await supabase.auth.signUp({ email, password });
+  const signUp = useCallback(async ({ name, email, password }: Credentials) => {
+    const { error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: name
+        ? {
+            data: {
+              full_name: name,
+            },
+          }
+        : undefined,
+    });
     if (error) {
       throw new Error(error.message);
     }

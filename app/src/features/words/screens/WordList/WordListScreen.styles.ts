@@ -166,6 +166,11 @@ export const createStyles = (palette: Palette) =>
     menuLabel: {
       fontSize: 14,
       color: palette.textHigh,
+      marginBottom: 4,
+    },
+    menuEmail: {
+      fontSize: 12,
+      color: palette.textMedium,
       marginBottom: 8,
     },
   });

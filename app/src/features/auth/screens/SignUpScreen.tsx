@@ -5,7 +5,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Button } from '../../../shared/components/Button';
@@ -70,8 +70,11 @@ export function SignUpScreen() {
   const styles = useMemo(() => createStyles(palette), [palette]);
   const navigation = useNavigation<NativeStackNavigationProp<AppStackParamList, 'SignUp'>>();
   const { signUp } = useAuth();
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const emailRef = useRef<TextInput | null>(null);
+  const passwordRef = useRef<TextInput | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -79,7 +82,7 @@ export function SignUpScreen() {
     setError(null);
     setLoading(true);
     try {
-      await signUp({ email, password });
+      await signUp({ name, email, password });
       navigation.goBack();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Não foi possível criar a conta.');
@@ -95,6 +98,15 @@ export function SignUpScreen() {
         <Text style={styles.caption}>Informe um e-mail e senha para ativar o acesso.</Text>
       </View>
       <TextInput
+        placeholder="Nome completo"
+        placeholderTextColor={palette.textMuted}
+        style={styles.input}
+        value={name}
+        onChangeText={setName}
+        returnKeyType="next"
+        onSubmitEditing={() => emailRef.current?.focus()}
+      />
+      <TextInput
         placeholder="E-mail"
         placeholderTextColor={palette.textMuted}
         style={styles.input}
@@ -102,6 +114,9 @@ export function SignUpScreen() {
         autoCapitalize="none"
         value={email}
         onChangeText={setEmail}
+        ref={emailRef}
+        returnKeyType="next"
+        onSubmitEditing={() => passwordRef.current?.focus()}
       />
       <TextInput
         placeholder="Senha"
@@ -110,9 +125,16 @@ export function SignUpScreen() {
         secureTextEntry
         value={password}
         onChangeText={setPassword}
+        ref={passwordRef}
+        returnKeyType="done"
+        onSubmitEditing={handleRegister}
       />
       {error && <Text style={styles.error}>{error}</Text>}
-      <Button label={loading ? 'Criando...' : 'Criar conta'} onPress={handleRegister} disabled={loading || !email || !password} />
+      <Button
+        label={loading ? 'Criando...' : 'Criar conta'}
+        onPress={handleRegister}
+        disabled={loading || !name || !email || !password}
+      />
       <View style={styles.helperRow}>
         <Text style={styles.helperLabel}>Já possui login?</Text>
         <TouchableOpacity onPress={() => navigation.goBack()}>
