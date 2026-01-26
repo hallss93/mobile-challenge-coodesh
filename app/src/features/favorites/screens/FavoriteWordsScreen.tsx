@@ -1,4 +1,4 @@
-import { Animated, FlatList, Text, View } from 'react-native';
+import { Animated, FlatList, StyleSheet, Text, View } from 'react-native';
 import { useMemo, useRef } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -7,8 +7,11 @@ import { AppStackParamList } from '../../../app/types';
 import { Toolbar } from '../../words/components/Toolbar';
 import { WordCard } from '../../words/components/WordCard';
 import { useFavorites } from '../context/FavoritesContext';
+import { FavoriteEntry } from '../../words/repos/wordRepository';
+import { Palette } from '../../../theme/palette';
 
-const createStyles = (palette: ReturnType<typeof useTheme>['palette']) => ({
+const createStyles = (palette: Palette) =>
+  StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: palette.background,
@@ -32,7 +35,7 @@ const createStyles = (palette: ReturnType<typeof useTheme>['palette']) => ({
 export function FavoriteWordsScreen() {
   const { palette } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
-  const navigation = useNavigation<NativeStackNavigationProp<AppStackParamList, 'FavoriteWords'>>();
+  const navigation = useNavigation<NativeStackNavigationProp<AppStackParamList, 'WordDetail'>>();
   const { favorites, isFavorite, toggleFavorite } = useFavorites();
 
   const handleViewDetails = (term: string) => {
@@ -59,7 +62,7 @@ export function FavoriteWordsScreen() {
     });
   };
 
-  const renderFavorite = ({ item }: { item: typeof favorites[number] }) => (
+  const renderFavorite = ({ item }: { item: FavoriteEntry }) => (
     <Animated.View style={{ opacity: getOpacity(item.term) }}>
       <WordCard
         term={item.term}

@@ -6,7 +6,7 @@ import * as Speech from 'expo-speech';
 import { useTheme } from '../../../../theme/useTheme';
 import { AppStackParamList } from '../../../../app/types';
 import { getWord } from '../../services/dictionaryService';
-import { Word } from '../../../types';
+import { Word } from '../../../../types';
 import { createStyles } from './WordDetailScreen.styles';
 import { Toolbar } from '../../components/Toolbar';
 import { MeaningList } from '../../components/MeaningList';

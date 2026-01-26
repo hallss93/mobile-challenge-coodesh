@@ -38,10 +38,8 @@ export function useWordCatalog() {
 
       const fetchedTerms = snapshot.docs.map((doc) => {
         const { term } = doc.data();
-        if (typeof term === 'string' && term.trim().length > 0) {
-          return term.trim();
-        }
-        return doc.id;
+        const normalizedTerm = `${term ?? ''}`.trim();
+        return normalizedTerm.length > 0 ? normalizedTerm : doc.id;
       });
 
       setTerms((current) => {

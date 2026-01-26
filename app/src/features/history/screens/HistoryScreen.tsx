@@ -1,4 +1,4 @@
-import { FlatList, Text, TouchableOpacity, View } from 'react-native';
+import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useMemo } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -8,8 +8,10 @@ import { Toolbar } from '../../words/components/Toolbar';
 import { useWordHistory } from '../../words/hooks/useWordHistory';
 import { Button } from '../../../shared/components/Button';
 
-const createStyles = (palette: ReturnType<typeof useTheme>['palette']) =>
-  ({
+import { Palette } from '../../../theme/palette';
+
+const createStyles = (palette: Palette) =>
+  StyleSheet.create({
     screen: {
       flex: 1,
       backgroundColor: palette.background,

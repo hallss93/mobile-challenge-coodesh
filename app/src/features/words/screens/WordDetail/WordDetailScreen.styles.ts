@@ -152,4 +152,3 @@ export const createStyles = (palette: Palette) =>
     },
   });
 
-export type WordDetailStyles = ReturnType<typeof createStyles>;

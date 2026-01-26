@@ -1,10 +1,17 @@
-import { Text, View } from 'react-native';
+import { Text, View, type TextStyle, type ViewStyle } from 'react-native';
 import { Meaning } from '../../../types';
-import { WordDetailStyles } from '../../screens/WordDetail/WordDetailScreen.styles';
+
+type MeaningListStyles = {
+  section: ViewStyle;
+  sectionTitle: TextStyle;
+  definition: TextStyle;
+  example: TextStyle;
+  helper: TextStyle;
+};
 
 type MeaningListProps = {
   meanings: Meaning[];
-  styles: WordDetailStyles;
+  styles: MeaningListStyles;
 };
 
 export function MeaningList({ meanings, styles }: MeaningListProps) {

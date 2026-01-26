@@ -3,15 +3,7 @@ import { Platform } from 'react-native';
 
 const isWeb = Platform.OS === 'web';
 
-type UseInfiniteOptions = {
-  hasMore: boolean;
-  isLoading: boolean;
-  onLoadMore: () => void;
-};
-
-let useInViewHook:
-  | typeof import('react-intersection-observer').useInView
-  | null = null;
+let useInViewHook: any = null;
 
 if (isWeb) {
   // `react-intersection-observer` only works on web, so only require when available.
@@ -20,11 +12,11 @@ if (isWeb) {
   useInViewHook = useInView;
 }
 
-export function useInfiniteWordSearch({ hasMore, isLoading, onLoadMore }: UseInfiniteOptions) {
+export function useInfiniteWordSearch({ hasMore, isLoading, onLoadMore }: { hasMore: boolean; isLoading: boolean; onLoadMore: () => void }) {
   const [page, setPage] = useState(1);
   const [sentinelRef, inView] = useInViewHook
     ? useInViewHook({ threshold: 0.6 })
-    : [null, false] as const;
+    : [null, false];
 
   useEffect(() => {
     if (!isWeb) {
