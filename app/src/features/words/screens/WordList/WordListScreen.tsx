@@ -179,9 +179,6 @@ export function WordListScreen() {
         />
       </View>
       <View style={styles.listHeader}>
-        <Text style={styles.subtitle}>
-          Selecione palavras que também podem virar favoritos ou pesquisas rápidas.
-        </Text>
         {loading ? (
           <View style={styles.statsRow}>
             <View style={styles.placeholderStat} />
