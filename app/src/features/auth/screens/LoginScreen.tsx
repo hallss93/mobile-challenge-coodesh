@@ -7,10 +7,12 @@ import { useAuth } from '../context/AuthContext';
 import { AppStackParamList } from '../../../app/types';
 import { useTheme } from '../../../theme/useTheme';
 import { createStyles } from './LoginScreen.styles';
+import { useTranslation } from 'react-i18next';
 
 export function LoginScreen() {
   const { palette } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
+  const { t } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<AppStackParamList, 'Login'>>();
   const { signIn } = useAuth();
   const [email, setEmail] = useState('');
@@ -24,7 +26,7 @@ export function LoginScreen() {
     try {
       await signIn({ email, password });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Não foi possível entrar no momento.');
+      setError(err instanceof Error ? err.message : t('loginErrorGeneric'));
     } finally {
       setLoading(false);
     }
@@ -33,11 +35,11 @@ export function LoginScreen() {
   return (
     <View style={styles.screen}>
       <View style={styles.header}>
-        <Text style={styles.title}>Bem-vindo(a)</Text>
-        <Text style={styles.caption}>Faça login para acessar seus favoritos e histórico.</Text>
+        <Text style={styles.title}>{t('loginTitle')}</Text>
+        <Text style={styles.caption}>{t('loginCaption')}</Text>
       </View>
       <TextInput
-        placeholder="E-mail"
+        placeholder={t('loginEmail')}
         placeholderTextColor={palette.textMuted}
         style={styles.input}
         keyboardType="email-address"
@@ -46,7 +48,7 @@ export function LoginScreen() {
         onChangeText={setEmail}
       />
       <TextInput
-        placeholder="Senha"
+        placeholder={t('loginPassword')}
         placeholderTextColor={palette.textMuted}
         style={styles.input}
         secureTextEntry
@@ -54,12 +56,12 @@ export function LoginScreen() {
         onChangeText={setPassword}
       />
       {error && <Text style={styles.error}>{error}</Text>}
-      <Button label={loading ? 'Entrando...' : 'Entrar'} onPress={handleLogin} disabled={loading || !email || !password} />
+      <Button label={loading ? t('loginButtonLoading') : t('loginButton')} onPress={handleLogin} disabled={loading || !email || !password} />
       {loading && <ActivityIndicator style={styles.loader} color={palette.accent} />}
       <View style={styles.helperRow}>
-        <Text style={styles.helperLabel}>Ainda não tem conta?</Text>
+        <Text style={styles.helperLabel}>{t('loginHelperLabel')}</Text>
         <TouchableOpacity onPress={() => navigation.navigate('SignUp')}>
-          <Text style={styles.helperAction}>Criar conta</Text>
+          <Text style={styles.helperAction}>{t('loginHelperAction')}</Text>
         </TouchableOpacity>
       </View>
     </View>

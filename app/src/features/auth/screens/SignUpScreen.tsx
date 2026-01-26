@@ -12,6 +12,7 @@ import { Button } from '../../../shared/components/Button';
 import { useAuth } from '../context/AuthContext';
 import { AppStackParamList } from '../../../app/types';
 import { useTheme } from '../../../theme/useTheme';
+import { useTranslation } from 'react-i18next';
 
 const createStyles = (palette: ReturnType<typeof useTheme>['palette']) =>
   StyleSheet.create({
@@ -68,6 +69,7 @@ const createStyles = (palette: ReturnType<typeof useTheme>['palette']) =>
 export function SignUpScreen() {
   const { palette } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
+  const { t } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<AppStackParamList, 'SignUp'>>();
   const { signUp } = useAuth();
   const [name, setName] = useState('');
@@ -85,7 +87,7 @@ export function SignUpScreen() {
       await signUp({ name, email, password });
       navigation.goBack();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Não foi possível criar a conta.');
+      setError(err instanceof Error ? err.message : t('signupErrorGeneric'));
     } finally {
       setLoading(false);
     }
@@ -94,11 +96,11 @@ export function SignUpScreen() {
   return (
     <View style={styles.screen}>
       <View style={styles.header}>
-        <Text style={styles.title}>Criar conta</Text>
-        <Text style={styles.caption}>Informe um e-mail e senha para ativar o acesso.</Text>
+        <Text style={styles.title}>{t('signupTitle')}</Text>
+        <Text style={styles.caption}>{t('signupCaption')}</Text>
       </View>
       <TextInput
-        placeholder="Nome completo"
+        placeholder={t('signupName')}
         placeholderTextColor={palette.textMuted}
         style={styles.input}
         value={name}
@@ -107,7 +109,7 @@ export function SignUpScreen() {
         onSubmitEditing={() => emailRef.current?.focus()}
       />
       <TextInput
-        placeholder="E-mail"
+        placeholder={t('signupEmail')}
         placeholderTextColor={palette.textMuted}
         style={styles.input}
         keyboardType="email-address"
@@ -119,7 +121,7 @@ export function SignUpScreen() {
         onSubmitEditing={() => passwordRef.current?.focus()}
       />
       <TextInput
-        placeholder="Senha"
+        placeholder={t('signupPassword')}
         placeholderTextColor={palette.textMuted}
         style={styles.input}
         secureTextEntry
@@ -131,14 +133,14 @@ export function SignUpScreen() {
       />
       {error && <Text style={styles.error}>{error}</Text>}
       <Button
-        label={loading ? 'Criando...' : 'Criar conta'}
+        label={loading ? t('signupButtonLoading') : t('signupButton')}
         onPress={handleRegister}
         disabled={loading || !name || !email || !password}
       />
       <View style={styles.helperRow}>
-        <Text style={styles.helperLabel}>Já possui login?</Text>
+        <Text style={styles.helperLabel}>{t('signupHelperLabel')}</Text>
         <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Text style={styles.helperAction}>Entrar</Text>
+          <Text style={styles.helperAction}>{t('signupHelperAction')}</Text>
         </TouchableOpacity>
       </View>
     </View>
